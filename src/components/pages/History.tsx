@@ -7,6 +7,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Translations, Lang } from '../../translations/translations';
+import '../../styles/history.css';
 import { STORY_CHAPTERS } from '../../translations/story';
 import Card from '../ui/Card';
 import { ANALYTICS_URL } from '../../config';
@@ -106,7 +107,7 @@ export default function History({ t, lang }: HistoryProps) {
                                 className={`story-chapter ${chapter.author === 'ilya' ? 'story-ilya' : 'story-camila'}`}
                             >
                                 <div className="story-author-label">
-                                    {chapter.author === 'ilya' ? '✒️ Илья' : '🌸 Камила'}
+                                    {chapter.author === 'ilya' ? '✒️ Илья' : '❄️ Камила'}
                                 </div>
                                 <div className="story-text whitespace-pre-line">
                                     {chapter.text[lang]}
@@ -139,14 +140,14 @@ export default function History({ t, lang }: HistoryProps) {
                             />
 
                             <div className="flex items-center justify-between mt-4">
-                                <span className="text-xs" style={{ color: '#8b6914' }}>
+                                <span className="text-xs">
                                     {inputText.length} / 2000
                                 </span>
 
                                 <button
                                     onClick={handleSubmit}
                                     disabled={!inputText.trim() || isSubmitting || inputText.length > 2000}
-                                    className="px-6 py-2 rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 text-white font-medium shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="px-6 py-2 rounded-xl bg-gradient-to-r from-sky-700 to-indigo-700 text-white font-medium shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {isSubmitting ? t.historySending : t.historySend}
                                 </button>

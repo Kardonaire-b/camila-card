@@ -2,16 +2,16 @@
     "name": "Для Моего Солнышка",
     "short_name": "Солнышко",
     "description": "Интерактивная новогодняя открытка с любовью и теплом",
-    "start_url": "/",
+    "start_url": "./",
     "display": "standalone",
-    "background_color": "#1a1a2e",
-    "theme_color": "#1a1a2e",
+    "background_color": "#0a1c40",
+    "theme_color": "#0a1c40",
     "orientation": "portrait",
     "icons": [
         {
-            "src": "/src/assets/my_icon.png",
-            "sizes": "512x512",
-            "type": "image/png",
+            "src": "winter.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
             "purpose": "any maskable"
         }
     ],

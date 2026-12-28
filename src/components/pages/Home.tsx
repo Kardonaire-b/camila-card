@@ -3,6 +3,7 @@
  * Landing page with greeting card, scratch-to-reveal counter, and start button
  */
 
+import { ArrowRight, Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Translations } from '../../translations/translations';
 import Card from '../ui/Card';
@@ -18,15 +19,20 @@ interface HomeProps {
 
 export default function Home({ t, onStart }: HomeProps) {
     return (
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-4">
             <motion.div
+                className="w-full"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
             >
                 <Card festive className="w-full p-5 text-center">
-                    <p className="text-base leading-relaxed text-[var(--ink)]">
-                        {t.homeIntro}
-                    </p>
+                    <div aria-hidden="true" className="mb-2 flex items-center justify-center gap-2 text-[var(--accent)]">
+                        <span className="h-px w-12 bg-gradient-to-l from-current to-transparent" />
+                        <Heart size={15} fill="currentColor" />
+                        <span className="h-px w-12 bg-gradient-to-r from-current to-transparent" />
+                    </div>
+                    <p className="font-serif text-[22px] leading-snug text-balance">{t.homeIntro}</p>
+                    <p className="mt-2 text-sm text-[var(--ink)]/80">{t.homeSecret}</p>
                 </Card>
             </motion.div>
 
@@ -38,10 +44,10 @@ export default function Home({ t, onStart }: HomeProps) {
                 onClick={onStart}
                 whileTap={{ scale: 0.97 }}
                 whileHover={{ scale: 1.02 }}
-                className="rounded-2xl border border-pink-300/50 bg-gradient-to-r from-pink-400/80 to-amber-400/80 px-5 py-3 text-white font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-pink-300/50"
-                aria-label={t.a11y.openCard}
+                className="ice-selected flex items-center gap-3 rounded-2xl border border-white/40 px-6 py-3 font-semibold"
+                aria-label={t.homeOpen}
             >
-                {t.homeOpen}
+                {t.homeOpen} <ArrowRight size={18} aria-hidden="true" />
             </motion.button>
         </div>
     );

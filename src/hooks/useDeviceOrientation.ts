@@ -1,78 +1,38 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, type RefObject } from 'react';
 import { hasOrientationPermissionAPI, requestOrientationPermission } from '../types/device-events';
+import { SNOW_PARALLAX_AMOUNT } from '../config';
 
-interface DeviceOrientation {
-    tiltX: number; // -1 to 1 (left-right)
-    tiltY: number; // -1 to 1 (forward-back)
-    isSupported: boolean;
-}
-
-/**
- * Hook to access device orientation/gyroscope for parallax effects.
- * Returns normalized tilt values from -1 to 1.
- */
-export function useDeviceOrientation(): DeviceOrientation {
-    const [tilt, setTilt] = useState({ tiltX: 0, tiltY: 0 });
-    const [isSupported, setIsSupported] = useState(false);
-    const smoothedRef = useRef({ x: 0, y: 0 });
-    const rafRef = useRef(0);
-
+/** Move the entire snow layer once per frame, without re-rendering the flakes. */
+export function useDeviceOrientation(layer: RefObject<HTMLDivElement | null>) {
     useEffect(() => {
-        const handleOrientation = (e: DeviceOrientationEvent) => {
-            if (e.gamma === null || e.beta === null) return;
+        if (!('DeviceOrientationEvent' in window)) return;
+        let disposed = false;
+        let frame = 0;
+        let x = 0;
+        let y = 0;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const clamp = (value: number) => Math.max(-45, Math.min(45, value)) / 45;
 
-            // gamma: -90 to 90 (left-right tilt)
-            // beta: -180 to 180 (forward-back tilt)
-            const rawX = Math.max(-45, Math.min(45, e.gamma)) / 45; // Clamp and normalize
-            const rawY = Math.max(-45, Math.min(45, e.beta - 45)) / 45; // Center at 45° (natural phone holding angle)
-
-            // Smooth the values to reduce jitter
-            const smoothing = 0.15;
-            smoothedRef.current.x += (rawX - smoothedRef.current.x) * smoothing;
-            smoothedRef.current.y += (rawY - smoothedRef.current.y) * smoothing;
-
-            // Throttle setState to display refresh rate via rAF
-            cancelAnimationFrame(rafRef.current);
-            rafRef.current = requestAnimationFrame(() => {
-                setTilt({
-                    tiltX: smoothedRef.current.x,
-                    tiltY: smoothedRef.current.y,
-                });
+        function handleOrientation(e: DeviceOrientationEvent) {
+            if (reduced.matches || e.gamma === null || e.beta === null) return;
+            x += (clamp(e.gamma) * SNOW_PARALLAX_AMOUNT - x) * 0.15;
+            y += (clamp(e.beta - 45) * SNOW_PARALLAX_AMOUNT / 2 - y) * 0.15;
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                if (layer.current) layer.current.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
             });
-        };
+        }
 
-        const requestPermission = async () => {
-            // Check if API exists
-            if (!('DeviceOrientationEvent' in window)) {
-                setIsSupported(false);
-                return;
-            }
-
-            // iOS 13+ requires permission
-            if (hasOrientationPermissionAPI()) {
-                try {
-                    const permission = await requestOrientationPermission();
-                    if (permission === 'granted') {
-                        setIsSupported(true);
-                        window.addEventListener('deviceorientation', handleOrientation);
-                    }
-                } catch {
-                    console.warn('DeviceOrientation permission denied');
-                    setIsSupported(false);
-                }
-            } else {
-                // Non-iOS or older browsers
-                setIsSupported(true);
-                window.addEventListener('deviceorientation', handleOrientation);
-            }
-        };
-
-        requestPermission();
+        async function listen() {
+            if (hasOrientationPermissionAPI() && await requestOrientationPermission() !== 'granted') return;
+            if (!disposed) window.addEventListener('deviceorientation', handleOrientation);
+        }
+        listen().catch(() => { /* Snow still falls without tilt access. */ });
         return () => {
+            disposed = true;
             window.removeEventListener('deviceorientation', handleOrientation);
-            cancelAnimationFrame(rafRef.current);
+            cancelAnimationFrame(frame);
         };
-    }, []);
-
-    return { ...tilt, isSupported };
+    }, [layer]);
 }

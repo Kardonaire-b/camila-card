@@ -1,227 +1,165 @@
-/**
- * ScratchCard Component
- * Interactive scratch-to-reveal card with canvas-based scratch layer
- * Auto-reveals when 65% of the surface is scratched
- */
-
-import { useRef, useEffect, useState, useCallback } from 'react';
+import { useRef, useEffect, useState, type PointerEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Snowflake } from 'lucide-react';
 import type { Translations } from '../../translations/translations';
 import { hapticPatterns } from '../../utils/haptic';
 
 interface ScratchCardProps {
-    /** Translation strings */
     t: Translations;
-    /** Content to reveal under the scratch layer */
     children: React.ReactNode;
 }
 
-/** Percentage of scratched area required to auto-reveal */
 const REVEAL_THRESHOLD = 0.65;
+const RADIUS = 20;
+type Point = { x: number; y: number };
 
-/** Check percentage every N moves for performance */
-const PERCENTAGE_CHECK_INTERVAL = 5;
+function drawFrost(ctx: CanvasRenderingContext2D, width: number, height: number) {
+    const gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, '#99d2f3');
+    gradient.addColorStop(0.46, '#ecfcff');
+    gradient.addColorStop(1, '#a7c6f0');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
 
-/** Canvas scratch brush settings */
-const SCRATCH_LINE_WIDTH = 40;
-const SCRATCH_ARC_RADIUS = 20;
+    ctx.fillStyle = '#ffffffad';
+    for (let i = 0; i < 100; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random() * width, Math.random() * height, Math.random() * 1.7, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Frost crystals are drawn onto the coating so they rub off with it.
+    ctx.strokeStyle = '#ffffffb8';
+    for (const [x, y, radius] of [[6, 16, 57], [width - 24, height - 8, 58], [width - 46, 27, 18], [52, height - 26, 23]]) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(radius, radius);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 0.06;
+        ctx.beginPath();
+        for (let arm = 0; arm < 6; arm++) {
+            ctx.rotate(Math.PI / 3);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, 1);
+            ctx.moveTo(-0.22, 0.84);
+            ctx.lineTo(0, 0.62);
+            ctx.lineTo(0.22, 0.84);
+        }
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+function erase(ctx: CanvasRenderingContext2D, from: Point | null, to: Point) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    if (from) {
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.lineWidth = RADIUS * 2;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+    } else {
+        ctx.arc(to.x, to.y, RADIUS, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
 
 export default function ScratchCard({ t, children }: ScratchCardProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
+    const maskRef = useRef<CanvasRenderingContext2D | null>(null);
     const [isRevealed, setIsRevealed] = useState(false);
-    const [isScratching, setIsScratching] = useState(false);
-    const lastPosRef = useRef<{ x: number; y: number } | null>(null);
-    const moveCountRef = useRef(0);
-    const lastHapticRef = useRef(0);
+    const [started, setStarted] = useState(false);
+    const lastPos = useRef<Point | null>(null);
+    const moveCount = useRef(0);
+    const lastHaptic = useRef(0);
 
-    // Initialize canvas with scratch layer
     useEffect(() => {
-        if (isRevealed) return;
-
         const canvas = canvasRef.current;
-        const container = containerRef.current;
-        if (!canvas || !container) return;
-
-        const rect = container.getBoundingClientRect();
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-
+        if (isRevealed || !canvas) return;
+        const { clientWidth: width, clientHeight: height } = canvas;
+        const scale = Math.min(window.devicePixelRatio, 3);
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
+        ctx.scale(scale, scale);
+        drawFrost(ctx, width, height);
 
-        // Create gradient scratch layer
-        const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        gradient.addColorStop(0, '#f0e6d3');
-        gradient.addColorStop(0.5, '#e8dcc8');
-        gradient.addColorStop(1, '#f5ede0');
-
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Add subtle pattern
-        ctx.fillStyle = 'rgba(212, 165, 116, 0.15)';
-        for (let i = 0; i < 50; i++) {
-            const x = Math.random() * canvas.width;
-            const y = Math.random() * canvas.height;
-            ctx.beginPath();
-            ctx.arc(x, y, Math.random() * 3 + 1, 0, Math.PI * 2);
-            ctx.fill();
-        }
+        // Measure coverage on a small CPU canvas, never read the full-resolution artwork.
+        const mask = document.createElement('canvas');
+        mask.width = Math.ceil(width / 4);
+        mask.height = Math.ceil(height / 4);
+        const measure = mask.getContext('2d', { willReadFrequently: true });
+        if (!measure) return;
+        measure.scale(mask.width / width, mask.height / height);
+        measure.fillRect(0, 0, width, height);
+        maskRef.current = measure;
+        return () => { maskRef.current = null; };
     }, [isRevealed]);
 
-    const calculateScratchPercentage = useCallback(() => {
+    function checkProgress() {
+        const mask = maskRef.current;
+        if (!mask) return;
+        const { width, height } = mask.canvas;
+        const pixels = mask.getImageData(0, 0, width, height).data;
+        let cleared = 0;
+        for (let i = 3; i < pixels.length; i += 4) cleared += 255 - pixels[i];
+        if (cleared >= REVEAL_THRESHOLD * width * height * 255) setIsRevealed(true);
+    }
+
+    function scratch(e: PointerEvent<HTMLDivElement>) {
         const canvas = canvasRef.current;
-        if (!canvas) return 0;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return 0;
-
-        const { width, height } = canvas;
-        const imageData = ctx.getImageData(0, 0, width, height);
-        const pixels = imageData.data;
-
-        // Sample every 4th pixel in each direction (16x fewer pixels)
-        const step = 4;
-        let total = 0;
-        let transparentPixels = 0;
-
-        for (let y = 0; y < height; y += step) {
-            for (let x = 0; x < width; x += step) {
-                total++;
-                if (pixels[(y * width + x) * 4 + 3] === 0) transparentPixels++;
-            }
-        }
-
-        return transparentPixels / total;
-    }, []);
-
-    const scratch = useCallback((x: number, y: number) => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
+        const ctx = canvas?.getContext('2d');
+        const mask = maskRef.current;
+        if (!canvas || !ctx || !mask || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
         const rect = canvas.getBoundingClientRect();
-        const canvasX = x - rect.left;
-        const canvasY = y - rect.top;
+        const scale = ctx.getTransform().a;
+        const point = {
+            x: (e.clientX - rect.left) * canvas.width / (rect.width * scale),
+            y: (e.clientY - rect.top) * canvas.height / (rect.height * scale),
+        };
+        erase(ctx, lastPos.current, point);
+        erase(mask, lastPos.current, point);
+        lastPos.current = point;
 
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.beginPath();
-
-        if (lastPosRef.current) {
-            ctx.moveTo(lastPosRef.current.x, lastPosRef.current.y);
-            ctx.lineTo(canvasX, canvasY);
-            ctx.lineWidth = SCRATCH_LINE_WIDTH;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.stroke();
-        }
-
-        ctx.arc(canvasX, canvasY, SCRATCH_ARC_RADIUS, 0, Math.PI * 2);
-        ctx.fill();
-
-        lastPosRef.current = { x: canvasX, y: canvasY };
-
-        // Haptic feedback (throttled to every 50ms)
         const now = Date.now();
-        if (now - lastHapticRef.current > 50) {
-            lastHapticRef.current = now;
+        if (now - lastHaptic.current > 50) {
+            lastHaptic.current = now;
             hapticPatterns.tap();
         }
-
-        // Throttled check - only calculate percentage every N moves for performance
-        moveCountRef.current++;
-        if (moveCountRef.current % PERCENTAGE_CHECK_INTERVAL === 0) {
-            const percentage = calculateScratchPercentage();
-            if (percentage > REVEAL_THRESHOLD) {
-                setIsRevealed(true);
-            }
-        }
-    }, [calculateScratchPercentage]);
-
-    const handleStart = useCallback((x: number, y: number) => {
-        setIsScratching(true);
-        lastPosRef.current = null;
-        scratch(x, y);
-    }, [scratch]);
-
-    const handleMove = useCallback((x: number, y: number) => {
-        if (!isScratching) return;
-        scratch(x, y);
-    }, [isScratching, scratch]);
-
-    const handleEnd = useCallback(() => {
-        setIsScratching(false);
-        lastPosRef.current = null;
-    }, []);
-
-    // Mouse events
-    const onMouseDown = (e: React.MouseEvent) => handleStart(e.clientX, e.clientY);
-    const onMouseMove = (e: React.MouseEvent) => handleMove(e.clientX, e.clientY);
-    const onMouseUp = () => handleEnd();
-    const onMouseLeave = () => handleEnd();
-
-    // Touch events - stop propagation to prevent page swipe
-    const onTouchStart = (e: React.TouchEvent) => {
-        e.stopPropagation();
-        const touch = e.touches[0];
-        handleStart(touch.clientX, touch.clientY);
-    };
-    const onTouchMove = (e: React.TouchEvent) => {
-        e.stopPropagation();
-        const touch = e.touches[0];
-        handleMove(touch.clientX, touch.clientY);
-    };
-    const onTouchEnd = (e: React.TouchEvent) => {
-        e.stopPropagation();
-        handleEnd();
-    };
+        if (++moveCount.current % 5 === 0) checkProgress();
+    }
 
     return (
-        <div
-            ref={containerRef}
-            className="relative w-full rounded-3xl overflow-hidden glass soft-card"
-            style={{ minHeight: '140px' }}
-        >
-            {/* Content underneath */}
-            <div className="p-5">
-                {children}
-            </div>
-
-            {/* Scratch layer */}
+        <div className="relative w-full rounded-3xl overflow-hidden glass soft-card">
+            <div className="p-5">{children}</div>
             <AnimatePresence>
                 {!isRevealed && (
                     <motion.div
-                        initial={{ opacity: 1 }}
                         exit={{ opacity: 0, scale: 1.05 }}
                         transition={{ duration: 0.5 }}
-                        className="absolute inset-0 cursor-pointer"
-                        style={{ touchAction: 'none' }}
-                        onPointerDownCapture={(e) => e.stopPropagation()}
-                        onPointerMoveCapture={(e) => e.stopPropagation()}
-                        onMouseDown={onMouseDown}
-                        onMouseMove={onMouseMove}
-                        onMouseUp={onMouseUp}
-                        onMouseLeave={onMouseLeave}
-                        onTouchStart={onTouchStart}
-                        onTouchMove={onTouchMove}
-                        onTouchEnd={onTouchEnd}
+                        className="absolute inset-0 cursor-pointer touch-none select-none"
+                        onPointerDownCapture={e => {
+                            e.stopPropagation();
+                            if (!e.isPrimary || e.button !== 0) return;
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            setStarted(true);
+                            scratch(e);
+                        }}
+                        onPointerMove={scratch}
+                        onLostPointerCapture={() => {
+                            lastPos.current = null;
+                            checkProgress();
+                        }}
                     >
-                        <canvas
-                            ref={canvasRef}
-                            className="absolute inset-0 w-full h-full"
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                            <motion.p
-                                className="text-amber-800/70 text-sm font-medium text-center px-4"
-                                animate={{ opacity: [0.6, 1, 0.6] }}
-                                transition={{ duration: 2, repeat: Infinity }}
-                            >
+                        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+                        {!started && (
+                            <div className="absolute inset-0 flex flex-col gap-3 items-center justify-center pointer-events-none text-center text-sm font-semibold text-sky-950 px-8 text-balance">
+                                <Snowflake size={36} strokeWidth={1.4} className="text-sky-700" />
                                 {t.scratchHint}
-                            </motion.p>
-                        </div>
+                            </div>
+                        )}
                     </motion.div>
                 )}
             </AnimatePresence>

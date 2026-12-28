@@ -78,7 +78,7 @@ export default function LetterMelody({ playingLabel, pausedLabel, playAria, paus
                 onClick={toggle}
                 aria-label={isPlaying ? pauseAria : playAria}
                 title={isPlaying ? pauseAria : playAria}
-                className={`absolute right-3 top-3 z-[2] flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-white/85 text-[var(--ink)] shadow transition hover:bg-white/95 focus:outline-none focus:ring-2 focus:ring-black/10 ${isPlaying ? 'melody-pulse' : ''}`}
+                className={`absolute right-3 top-3 z-[2] flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-white/85 text-slate-900 shadow transition hover:bg-white/95 focus:outline-none focus:ring-2 focus:ring-black/10 ${isPlaying ? 'melody-pulse' : ''}`}
             >
                 {isPlaying ? (
                     <span className="melody-eq" aria-hidden="true">

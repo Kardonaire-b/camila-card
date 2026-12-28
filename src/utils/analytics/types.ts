@@ -120,7 +120,6 @@ export interface VisitorData {
 
     // Capabilities
     webglSupported: boolean;
-    webrtcSupported: boolean;
     webassemblySupported: boolean;
     serviceWorkerSupported: boolean;
     notificationsSupported: boolean;

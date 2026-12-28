@@ -6,6 +6,8 @@
 import { useState, useEffect, useMemo, useRef, forwardRef } from 'react';
 import { motion } from 'framer-motion';
 import type { Translations } from '../../translations/translations';
+import '../../styles/letter.css';
+import '../../styles/confetti.css';
 import handImage from '../../assets/new_image.png';
 import Confetti from '../effects/Confetti';
 import LetterMelody from '../effects/LetterMelody';
@@ -145,6 +147,7 @@ export default function Letter({ t }: LetterProps) {
 
     return (
         <div className="space-y-4">
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Marck+Script&display=swap" />
             {/* One-shot birthday confetti burst when the tab opens */}
             <Confetti />
 

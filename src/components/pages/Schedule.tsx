@@ -5,7 +5,7 @@
 
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import type { Translations } from '../../translations/translations';
 import Card from '../ui/Card';
 import { SCHEDULE_START_DATE } from '../../config';
@@ -18,7 +18,6 @@ interface ScheduleProps {
 type ShiftType = 'day' | 'night' | 'off';
 
 interface DayInfo {
-    date: Date;
     dayOfMonth: number;
     isCurrentMonth: boolean;
     isToday: boolean;
@@ -31,7 +30,9 @@ interface DayInfo {
  */
 function getShiftType(date: Date, startDate: Date): ShiftType {
     const msPerDay = 24 * 60 * 60 * 1000;
-    const daysDiff = Math.floor((date.getTime() - startDate.getTime()) / msPerDay);
+    // Compare local calendar dates without losing a day at DST transitions.
+    const dayStamp = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const daysDiff = (dayStamp(date) - dayStamp(startDate)) / msPerDay;
 
     // Handle dates before start - continue pattern backwards
     const cycleDay = ((daysDiff % 8) + 8) % 8; // Always positive modulo
@@ -49,60 +50,26 @@ function getCalendarDays(year: number, month: number, startDate: Date): DayInfo[
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const firstDayOfMonth = new Date(year, month, 1);
-    const lastDayOfMonth = new Date(year, month + 1, 0);
+    const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+    const dayCount = new Date(year, month + 1, 0).getDate();
+    const length = Math.ceil((offset + dayCount) / 7) * 7;
 
-    // Get the day of week for the first day (0 = Sunday, we want Monday = 0)
-    let startDayOfWeek = firstDayOfMonth.getDay();
-    startDayOfWeek = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1; // Convert to Monday-based
-
-    const days: DayInfo[] = [];
-
-    // Add padding days from previous month
-    for (let i = startDayOfWeek - 1; i >= 0; i--) {
-        const date = new Date(year, month, -i);
-        days.push({
-            date,
+    return Array.from({ length }, (_, i) => {
+        const date = new Date(year, month, i + 1 - offset);
+        return {
             dayOfMonth: date.getDate(),
-            isCurrentMonth: false,
+            isCurrentMonth: date.getMonth() === month,
             isToday: date.getTime() === today.getTime(),
             shiftType: getShiftType(date, startDate),
-        });
-    }
-
-    // Add days of current month
-    for (let day = 1; day <= lastDayOfMonth.getDate(); day++) {
-        const date = new Date(year, month, day);
-        days.push({
-            date,
-            dayOfMonth: day,
-            isCurrentMonth: true,
-            isToday: date.getTime() === today.getTime(),
-            shiftType: getShiftType(date, startDate),
-        });
-    }
-
-    // Add padding days from next month to complete the grid (6 rows max)
-    const remainingDays = (7 - (days.length % 7)) % 7;
-    for (let i = 1; i <= remainingDays; i++) {
-        const date = new Date(year, month + 1, i);
-        days.push({
-            date,
-            dayOfMonth: i,
-            isCurrentMonth: false,
-            isToday: date.getTime() === today.getTime(),
-            shiftType: getShiftType(date, startDate),
-        });
-    }
-
-    return days;
+        };
+    });
 }
 
 /** Shift type to Tailwind color class mapping */
 const SHIFT_COLORS: Record<ShiftType, string> = {
-    day: 'bg-amber-400/70',
-    night: 'bg-indigo-500/70',
-    off: 'bg-emerald-400/50',
+    day: 'bg-amber-200/90',
+    night: 'bg-indigo-300/90',
+    off: 'bg-emerald-200/85',
 };
 
 /** Shift type to emoji mapping */
@@ -113,18 +80,28 @@ const SHIFT_EMOJIS: Record<ShiftType, string> = {
 };
 
 export default function Schedule({ t }: ScheduleProps) {
-    // Current year is fixed; the user picks which month of it to view
-    const currentYear = useMemo(() => new Date().getFullYear(), []);
-    const currentMonth = useMemo(() => new Date().getMonth(), []);
-    const [selectedMonth, setSelectedMonth] = useState(currentMonth);
-
-    // Use centralized translations for weekdays and months
-    const weekdays = t.weekdays;
-    const months = t.months;
-
+    const [monthIndex, setMonthIndex] = useState(() => {
+        const now = new Date();
+        return now.getFullYear() * 12 + now.getMonth();
+    });
+    const year = Math.floor(monthIndex / 12);
+    const month = monthIndex % 12;
+    const { weekdays, months } = t;
     const calendarDays = useMemo(() =>
-        getCalendarDays(currentYear, selectedMonth, SCHEDULE_START_DATE),
-        [currentYear, selectedMonth]
+        getCalendarDays(year, month, SCHEDULE_START_DATE), [year, month]
+    );
+
+    const stepButton = (step: number, label: string, Icon: typeof ChevronLeft) => (
+        <button
+            type="button"
+            onClick={() => setMonthIndex(index => index + step)}
+            disabled={monthIndex + step < 100 * 12 || monthIndex + step >= 10000 * 12}
+            aria-label={label}
+            title={label}
+            className="ice-control grid size-9 shrink-0 min-[375px]:size-10 place-items-center rounded-xl disabled:opacity-30"
+        >
+            <Icon className="size-5" aria-hidden="true" />
+        </button>
     );
 
     const today = new Date();
@@ -147,31 +124,14 @@ export default function Schedule({ t }: ScheduleProps) {
             </Card>
 
             <Card className="p-4">
-                {/* Month selector (within current year) */}
-                <div className="mb-4 flex items-center justify-between gap-2">
-                    <button
-                        type="button"
-                        onClick={() => setSelectedMonth(m => Math.max(0, m - 1))}
-                        disabled={selectedMonth === 0}
-                        aria-label={t.scheduleMonthPrev}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-white/30 text-[var(--ink)] transition hover:bg-white/60 focus:outline-none focus:ring-2 focus:ring-black/10 disabled:pointer-events-none disabled:opacity-30"
-                    >
-                        <ChevronLeft className="h-5 w-5" />
-                    </button>
-
-                    <h3 className="text-lg font-medium text-[var(--ink)] tabular-nums">
-                        {months[selectedMonth]} {currentYear}
+                <div className="mb-4 flex items-center gap-1">
+                    {stepButton(-12, t.scheduleYearPrev, ChevronsLeft)}
+                    {stepButton(-1, t.scheduleMonthPrev, ChevronLeft)}
+                    <h3 aria-live="polite" aria-atomic="true" className="flex-1 text-center text-sm min-[360px]:text-base font-semibold tabular-nums leading-tight">
+                        {months[month]} <span className="block text-sm font-medium opacity-80">{year}</span>
                     </h3>
-
-                    <button
-                        type="button"
-                        onClick={() => setSelectedMonth(m => Math.min(11, m + 1))}
-                        disabled={selectedMonth === 11}
-                        aria-label={t.scheduleMonthNext}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-white/30 text-[var(--ink)] transition hover:bg-white/60 focus:outline-none focus:ring-2 focus:ring-black/10 disabled:pointer-events-none disabled:opacity-30"
-                    >
-                        <ChevronRight className="h-5 w-5" />
-                    </button>
+                    {stepButton(1, t.scheduleMonthNext, ChevronRight)}
+                    {stepButton(12, t.scheduleYearNext, ChevronsRight)}
                 </div>
 
                 {/* Weekday headers */}
@@ -189,9 +149,9 @@ export default function Schedule({ t }: ScheduleProps) {
                         <div
                             key={idx}
                             className={`
-                                relative aspect-square flex flex-col items-center justify-center rounded-lg text-sm
-                                ${dayInfo.isCurrentMonth ? 'text-[var(--ink)]' : 'text-[var(--ink)]/30'}
-                                ${dayInfo.isToday ? 'ring-2 ring-[var(--ink)] ring-offset-1' : ''}
+                                relative aspect-square flex flex-col items-center justify-center rounded-lg text-sm leading-4
+                                ${dayInfo.isCurrentMonth ? 'text-slate-950' : 'text-slate-950/60 opacity-50'}
+                                ${dayInfo.isToday ? 'ring-2 ring-[var(--ink)] ring-offset-1 ring-offset-transparent' : ''}
                                 ${SHIFT_COLORS[dayInfo.shiftType]}
                             `}
                         >
@@ -208,17 +168,17 @@ export default function Schedule({ t }: ScheduleProps) {
                 </div>
 
                 {/* Legend */}
-                <div className="flex justify-center gap-4 mt-4 text-xs text-[var(--ink)]/80">
+                <div className="flex justify-center flex-wrap gap-3 mt-4 text-xs text-[var(--ink)]/80">
                     <div className="flex items-center gap-1">
-                        <div className="w-3 h-3 rounded bg-amber-400/70"></div>
+                        <div className="w-3 h-3 rounded bg-amber-200/90"></div>
                         <span>{t.scheduleLegendDay}</span>
                     </div>
                     <div className="flex items-center gap-1">
-                        <div className="w-3 h-3 rounded bg-indigo-500/70"></div>
+                        <div className="w-3 h-3 rounded bg-indigo-300/90"></div>
                         <span>{t.scheduleLegendNight}</span>
                     </div>
                     <div className="flex items-center gap-1">
-                        <div className="w-3 h-3 rounded bg-emerald-400/50"></div>
+                        <div className="w-3 h-3 rounded bg-emerald-200/85"></div>
                         <span>{t.scheduleLegendOff}</span>
                     </div>
                 </div>

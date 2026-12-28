@@ -16,25 +16,25 @@ import './styles/animations.css';
 import { translations, type Lang } from './translations/translations';
 
 // Config
-import { PALETTES, type Horizon } from './config';
+import type { Horizon } from './config';
 
 // Effects
-import Petals from './components/effects/Petals';
+import Snowfall from './components/effects/Snowfall';
 
 // Layout
 import TopBar from './components/layout/TopBar';
 import BottomNav from './components/layout/BottomNav';
 import PageWrap from './components/layout/PageWrap';
 
+import Home from './components/pages/Home';
+
 // Pages (lazy loaded for better performance)
-const Home = lazy(() => import('./components/pages/Home'));
 const Lighthouse = lazy(() => import('./components/pages/Lighthouse'));
 const Letter = lazy(() => import('./components/pages/Letter'));
 const History = lazy(() => import('./components/pages/History'));
 const Schedule = lazy(() => import('./components/pages/Schedule'));
-const CallPage = lazy(() => import('./components/pages/CallPage'));
 
-export const PAGES = ["home", "lighthouse", "letter", "history", "schedule", "call"] as const;
+export const PAGES = ["home", "lighthouse", "letter", "history", "schedule"] as const;
 export type Page = typeof PAGES[number];
 
 export default function CamilaPostcardV5() {
@@ -48,20 +48,11 @@ export default function CamilaPostcardV5() {
 
   const t = useMemo(() => translations[lang], [lang]);
 
-  const bg = useMemo(() => `linear-gradient(to top, ${PALETTES[horizon][0]}, ${PALETTES[horizon][1]})`, [horizon]);
-
   // Sync language to localStorage
   useEffect(() => {
     localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
   }, [lang]);
-
-  // Update CSS variables based on horizon
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("--glass", horizon === "night" ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.75)");
-    root.style.setProperty("--nav-glass", horizon === "night" ? "rgba(30,40,80,0.85)" : "rgba(255,255,255,0.85)");
-    root.style.setProperty("--ink", horizon === "night" ? "#f0f0f0" : "#0b1020");
-  }, [horizon]);
 
   const navigateTo = (newPage: Page) => {
     const currentIdx = PAGES.indexOf(page);
@@ -113,17 +104,11 @@ export default function CamilaPostcardV5() {
             <Schedule t={t} />
           </PageWrap>
         );
-      case "call":
-        return (
-          <PageWrap key="call" {...props}>
-            <CallPage lang={lang} />
-          </PageWrap>
-        );
     }
   };
 
   return (
-    <>
+    <div className="winter" data-horizon={horizon}>
       <TopBar
         title={t.topbarTitle}
         lang={lang}
@@ -131,7 +116,7 @@ export default function CamilaPostcardV5() {
         ariaLabel={lang === "es" ? t.a11y.switchToRU : t.a11y.switchToES}
       />
 
-      <div className="min-h-dvh w-full flex flex-col items-center relative overflow-x-hidden" style={{ background: bg }}>
+      <div className="min-h-dvh w-full flex flex-col items-center relative overflow-x-hidden">
         {/* Skip to content link for keyboard navigation */}
         <a
           href="#main-content"
@@ -140,9 +125,10 @@ export default function CamilaPostcardV5() {
           Skip to content
         </a>
 
-        <Petals />
+        <div className="winter-sky" aria-hidden="true" />
+        <Snowfall />
 
-        <main id="main-content" className="relative z-[2] w-full max-w-md flex-1 px-4 pt-20 pb-[calc(90px+env(safe-area-inset-bottom,0))]">
+        <main id="main-content" className="relative z-[2] w-full max-w-md flex-1 px-4 pt-[calc(80px+env(safe-area-inset-top,0px))] pb-[calc(100px+env(safe-area-inset-bottom,0))]">
           <Suspense fallback={
             <div className="flex items-center justify-center h-40">
               <div className="animate-pulse text-[var(--ink)]/60">✨</div>
@@ -155,8 +141,8 @@ export default function CamilaPostcardV5() {
         </main>
       </div>
 
-      <BottomNav t={t} page={page} onNavigate={(p) => navigateTo(p as Page)} />
-    </>
+      <BottomNav t={t} page={page} onNavigate={navigateTo} />
+    </div>
   );
 }
 

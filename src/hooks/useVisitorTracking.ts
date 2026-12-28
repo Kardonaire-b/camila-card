@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { trackVisitor } from '../utils/analytics';
 
 /**
  * Hook for tracking visitors
@@ -19,6 +18,7 @@ export function useVisitorTracking(): void {
                 // Small delay to let the page fully load
                 await new Promise(resolve => setTimeout(resolve, 1000));
 
+                const { trackVisitor } = await import('../utils/analytics');
                 await trackVisitor();
             } catch {
                 // Silently ignore errors - don't affect UX

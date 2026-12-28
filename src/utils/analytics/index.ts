@@ -99,7 +99,6 @@ export async function collectVisitorData(): Promise<VisitorData> {
 
         // Capabilities
         webglSupported: webgl.supported,
-        webrtcSupported: !!(window.RTCPeerConnection),
         webassemblySupported: typeof WebAssembly === 'object',
         serviceWorkerSupported: 'serviceWorker' in navigator,
         notificationsSupported: 'Notification' in window,
