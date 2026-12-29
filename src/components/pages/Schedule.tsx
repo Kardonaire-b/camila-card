@@ -3,7 +3,7 @@
  * Interactive calendar showing work shift schedule with 2/2 rotation
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import type { Translations } from '../../translations/translations';
@@ -17,6 +17,22 @@ interface ScheduleProps {
 
 type ShiftType = 'day' | 'night' | 'off';
 
+// Keep calendar dates independent of the visitor's time zone.
+const moscowDateFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Moscow',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+});
+
+function getMoscowDayStamp(now = new Date()): number {
+    const parts = moscowDateFormatter.formatToParts(now);
+    const year = Number(parts.find(part => part.type === 'year')?.value);
+    const month = Number(parts.find(part => part.type === 'month')?.value);
+    const day = Number(parts.find(part => part.type === 'day')?.value);
+    return Date.UTC(year, month - 1, day);
+}
+
 interface DayInfo {
     dayOfMonth: number;
     isCurrentMonth: boolean;
@@ -28,11 +44,11 @@ interface DayInfo {
  * Calculate shift type for a given date based on 2/2 schedule
  * Cycle: 2 day shifts → 2 off → 2 night shifts → 2 off (8 days total)
  */
-function getShiftType(date: Date, startDate: Date): ShiftType {
+function getShiftType(dayStamp: number, startDate: Date): ShiftType {
     const msPerDay = 24 * 60 * 60 * 1000;
-    // Compare local calendar dates without losing a day at DST transitions.
-    const dayStamp = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    const daysDiff = (dayStamp(date) - dayStamp(startDate)) / msPerDay;
+    // The configured start date is a local civil date, not an instant.
+    const startStamp = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    const daysDiff = (dayStamp - startStamp) / msPerDay;
 
     // Handle dates before start - continue pattern backwards
     const cycleDay = ((daysDiff % 8) + 8) % 8; // Always positive modulo
@@ -46,21 +62,19 @@ function getShiftType(date: Date, startDate: Date): ShiftType {
 /**
  * Get calendar days for a month including padding days from prev/next months
  */
-function getCalendarDays(year: number, month: number, startDate: Date): DayInfo[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const offset = (new Date(year, month, 1).getDay() + 6) % 7;
-    const dayCount = new Date(year, month + 1, 0).getDate();
+function getCalendarDays(year: number, month: number, startDate: Date, todayStamp: number): DayInfo[] {
+    const offset = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+    const dayCount = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
     const length = Math.ceil((offset + dayCount) / 7) * 7;
 
     return Array.from({ length }, (_, i) => {
-        const date = new Date(year, month, i + 1 - offset);
+        const stamp = Date.UTC(year, month, i + 1 - offset);
+        const date = new Date(stamp);
         return {
-            dayOfMonth: date.getDate(),
-            isCurrentMonth: date.getMonth() === month,
-            isToday: date.getTime() === today.getTime(),
-            shiftType: getShiftType(date, startDate),
+            dayOfMonth: date.getUTCDate(),
+            isCurrentMonth: date.getUTCMonth() === month,
+            isToday: stamp === todayStamp,
+            shiftType: getShiftType(stamp, startDate),
         };
     });
 }
@@ -80,21 +94,37 @@ const SHIFT_EMOJIS: Record<ShiftType, string> = {
 };
 
 export default function Schedule({ t }: ScheduleProps) {
-    const [monthIndex, setMonthIndex] = useState(() => {
-        const now = new Date();
-        return now.getFullYear() * 12 + now.getMonth();
-    });
+    const [todayStamp, setTodayStamp] = useState(() => getMoscowDayStamp());
+
+    useEffect(() => {
+        const refreshToday = () => setTodayStamp(getMoscowDayStamp());
+        const interval = window.setInterval(refreshToday, 10000);
+        window.addEventListener('focus', refreshToday);
+        document.addEventListener('visibilitychange', refreshToday);
+        refreshToday();
+        return () => {
+            window.clearInterval(interval);
+            window.removeEventListener('focus', refreshToday);
+            document.removeEventListener('visibilitychange', refreshToday);
+        };
+    }, []);
+
+    const today = new Date(todayStamp);
+    const currentMonthIndex = today.getUTCFullYear() * 12 + today.getUTCMonth();
+    // Follow the current month until the visitor explicitly navigates elsewhere.
+    const [selectedMonthIndex, setSelectedMonthIndex] = useState<number | null>(null);
+    const monthIndex = selectedMonthIndex ?? currentMonthIndex;
     const year = Math.floor(monthIndex / 12);
     const month = monthIndex % 12;
     const { weekdays, months } = t;
     const calendarDays = useMemo(() =>
-        getCalendarDays(year, month, SCHEDULE_START_DATE), [year, month]
+        getCalendarDays(year, month, SCHEDULE_START_DATE, todayStamp), [year, month, todayStamp]
     );
 
     const stepButton = (step: number, label: string, Icon: typeof ChevronLeft) => (
         <button
             type="button"
-            onClick={() => setMonthIndex(index => index + step)}
+            onClick={() => setSelectedMonthIndex(index => (index ?? currentMonthIndex) + step)}
             disabled={monthIndex + step < 100 * 12 || monthIndex + step >= 10000 * 12}
             aria-label={label}
             title={label}
@@ -104,9 +134,7 @@ export default function Schedule({ t }: ScheduleProps) {
         </button>
     );
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const currentShift = getShiftType(today, SCHEDULE_START_DATE);
+    const currentShift = getShiftType(todayStamp, SCHEDULE_START_DATE);
 
     const statusMessage = useMemo(() => {
         switch (currentShift) {
