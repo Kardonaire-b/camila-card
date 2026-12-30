@@ -1,28 +1,13 @@
-import { lazy, Suspense, memo, useCallback, useEffect, useLayoutEffect, useState, useRef, type CSSProperties } from 'react';
+import { lazy, Suspense, memo, useCallback, useEffect, useLayoutEffect, useState, useRef, type ComponentType, type CSSProperties } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, EyeOff, Maximize, Minimize, Smartphone } from 'lucide-react';
 import type { Lang } from '../translations/translations';
 import Sky from './Sky';
 import { ForestPaint, DistantForest, Lake, Homes, Frame } from './Valley';
 import { randomSource } from './landscape';
 import { enterForestFullscreen, leaveForestFullscreen } from './fullscreen';
-import { firstPage, chapterHash } from './chapters';
+import { firstPage, chapterHash, pagesPerChapter } from './chapters';
 import './forest.css';
 
-const Study = lazy(() => import('./Study'));
-const Atelier = lazy(() => import('./Atelier'));
-const Oak = lazy(() => import('./Oak'));
-const FirstReply = lazy(() => import('./FirstReply'));
-const TwoWindows = lazy(() => import('./TwoWindows'));
-const Confession = lazy(() => import('./Confession'));
-const Journey = lazy(() => import('./Journey'));
-const Reading = lazy(() => import('./Reading'));
-const Answer = lazy(() => import('./Answer'));
-const ForgottenTower = lazy(() => import('./ForgottenTower'));
-const FirstLight = lazy(() => import('./FirstLight'));
-const HerWindow = lazy(() => import('./HerWindow'));
-const TwoPanes = lazy(() => import('./TwoPanes'));
-const TwoCups = lazy(() => import('./TwoCups'));
-const Epilogue = lazy(() => import('./Epilogue'));
 const studyStart = firstPage('#forest/study');
 const atelierStart = firstPage('#forest/atelier');
 const oakStart = firstPage('#forest/oak');
@@ -38,6 +23,55 @@ const glowStart = firstPage('#forest/glow');
 const pawsStart = firstPage('#forest/paws');
 const cupsStart = firstPage('#forest/cups');
 const endingStart = firstPage('#forest/ending');
+
+const sceneLoaders = new Map<number, () => Promise<unknown>>();
+
+function lazyScene<Props extends object>(start: number, load: () => Promise<{ default: ComponentType<Props> }>) {
+    sceneLoaders.set(start, load);
+    return lazy(load);
+}
+
+const Study = lazyScene(studyStart, () => import('./Study'));
+const Atelier = lazyScene(atelierStart, () => import('./Atelier'));
+const Oak = lazyScene(oakStart, () => import('./Oak'));
+const FirstReply = lazyScene(replyStart, () => import('./FirstReply'));
+const TwoWindows = lazyScene(windowsStart, () => import('./TwoWindows'));
+const Confession = lazyScene(confessionStart, () => import('./Confession'));
+const Journey = lazyScene(journeyStart, () => import('./Journey'));
+const Reading = lazyScene(readingStart, () => import('./Reading'));
+const Answer = lazyScene(answerStart, () => import('./Answer'));
+const ForgottenTower = lazyScene(towerStart, () => import('./ForgottenTower'));
+const FirstLight = lazyScene(beamStart, () => import('./FirstLight'));
+const HerWindow = lazyScene(glowStart, () => import('./HerWindow'));
+const TwoPanes = lazyScene(pawsStart, () => import('./TwoPanes'));
+const TwoCups = lazyScene(cupsStart, () => import('./TwoCups'));
+const Epilogue = lazyScene(endingStart, () => import('./Epilogue'));
+
+// Mount inside Suspense to wait for the current scene before scheduling the next one.
+function PreloadNextScene({ start }: { start: number }) {
+    useEffect(() => {
+        const load = sceneLoaders.get(start + pagesPerChapter);
+        const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+        if (!load || connection?.saveData || connection?.effectiveType?.includes('2g')) return;
+
+        let idle: number | undefined;
+        const preload = () => {
+            // A speculative request must not interrupt the page being read.
+            void load().catch(() => {});
+        };
+        const timer = window.setTimeout(() => {
+            if (window.requestIdleCallback) idle = window.requestIdleCallback(preload, { timeout: 1800 });
+            else preload();
+        }, 650);
+
+        return () => {
+            window.clearTimeout(timer);
+            if (idle !== undefined) window.cancelIdleCallback(idle);
+        };
+    }, [start]);
+
+    return null;
+}
 
 const copy = {
     ru: {
@@ -544,6 +578,7 @@ export default function Forest({ lang, onExit, onRead }: { lang: Lang; onExit: (
                 {hash === '#forest/paws' && <TwoPanes {...scene} compact={frame.compact} />}
                 {hash === '#forest/cups' && <TwoCups {...scene} compact={frame.compact} />}
                 {hash === '#forest/ending' && <Epilogue {...scene} onRead={onRead} lang={lang} closing={t.lines[last]} onReplay={() => setStep(0)} />}
+                <PreloadNextScene start={startPage} />
             </Suspense>
             {!hidden && (
                 <>
