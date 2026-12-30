@@ -1,0 +1,72 @@
+.oak { background: #071629; }
+.oak .study-target { min-width: 44px; }
+.oak-ember { animation: oak-glow 3s ease-in-out infinite alternate; }
+.oak-fly { animation: oak-float ease-in-out alternate infinite; }
+@keyframes oak-glow { from { opacity: .44; } to { opacity: .87; } }
+@keyframes oak-float {
+    0% { transform: translate(-16px, 7px); opacity: .07; }
+    37% { transform: translate(8px, -9px); opacity: .9; }
+    65% { transform: translate(-2px, -26px); opacity: .51; }
+    100% { transform: translate(19px, -45px); opacity: 1; }
+}
+
+.oak[data-page="2"] .study-camera { animation: approach-oak 2.1s cubic-bezier(.38, .04, .12, 1) both; }
+@keyframes approach-oak {
+    from { transform: none; opacity: .25; }
+    35% { opacity: 1; }
+}
+.oak[data-page="1"] .study-camera { filter: brightness(.64); }
+.oak[data-page="2"] .oak-shadow { animation: oak-contact 1.85s ease both; }
+@keyframes oak-contact { 0%, 75% { opacity: 0; } to { opacity: .72; } }
+.oak[data-page="3"] .oak-shadow { animation: lift-shadow 1.4s ease both; }
+@keyframes lift-shadow { 0%, 48% { opacity: .72; } to { opacity: 0; } }
+.oak-morning { opacity: 0; }
+.oak[data-page="3"] .oak-morning { animation: oak-sunrise 2.3s 3.7s ease-in-out both; }
+@keyframes oak-sunrise { to { opacity: 1; } }
+.oak-dawn { animation: dawn-light 2s 4s ease-out both; mix-blend-mode: screen; }
+@keyframes dawn-light { from { opacity: 0; } to { opacity: .15; } }
+.oak[data-page="3"] .moon-rays { animation: fade-embers 1.3s 3.5s ease forwards; }
+.oak[data-page="3"] .oak-fly, .oak[data-page="3"] .oak-ember { animation: fade-embers 2s 4s ease forwards; }
+@keyframes fade-embers { to { opacity: 0; } }
+.oak[data-page="2"] .oak-envelope {
+    transform: rotate(-6deg) scale(.86);
+    animation: oak-place 1.7s .43s cubic-bezier(.35, 0, .15, 1) both;
+}
+@keyframes oak-place {
+    from { transform: translate(-100px, 80px) rotate(-14deg) scale(2); opacity: 0; }
+    35% { transform: translate(-35px, -17px) rotate(8deg) scale(1.2); opacity: 1; }
+    80% { transform: translate(1px, -6px) rotate(-8deg) scale(.86); }
+}
+.oak[data-page="3"] .oak-envelope { animation: oak-flight 4.6s ease-in-out both; }
+@keyframes oak-flight {
+    0%, 17% { transform: rotate(-6deg) scale(.86); }
+    28% { transform: translate(-48px, -22px) rotate(-19deg) scale(.83); }
+    47% { transform: translate(-200px, -73px) rotate(13deg) scale(.67); }
+    59% { transform: translate(-302px, -48px) rotate(-28deg) scale(.54); }
+    72% { transform: translate(-256px, -33px) rotate(17deg) scale(.43); opacity: 1; }
+    85% { transform: translate(-363px, -100px) rotate(-10deg) scale(.28); opacity: 1; }
+    100% { transform: translate(-404px, -164px) rotate(8deg) scale(.03); opacity: 0; }
+}
+.oak-trail { stroke-dasharray: 1; animation: oak-draw 4.6s linear both; }
+.oak-sparks { animation: oak-sparks 4.6s linear both; }
+.oak-spark { opacity: 0; animation: oak-flash 1.5s ease-in-out; }
+@keyframes oak-draw {
+    0%, 20% { stroke-dashoffset: 1; }
+    90% { stroke-dashoffset: 0; opacity: .8; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes oak-sparks {
+    0%, 33%, 100% { opacity: 0; }
+    68% { opacity: .92; }
+    to { stroke-dashoffset: -132; }
+}
+@keyframes oak-flash { 0%, 100% { opacity: 0; } 48% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .oak .oak-spark { animation: none; }
+    .oak[data-page="3"] .moon-rays { opacity: 0; }
+    .oak[data-page="3"] .oak-envelope, .oak[data-page="3"] .oak-shadow { animation: none; opacity: 0; }
+    .oak[data-page="3"] .oak-morning { animation: none; opacity: 1; }
+    .oak[data-page="3"] .oak-dawn { animation: none; opacity: .15; }
+    .oak[data-page="2"] .oak-envelope, .oak[data-page="2"] .oak-shadow { animation: none; }
+    .oak .oak-trail { animation: none; opacity: 0; }
+}

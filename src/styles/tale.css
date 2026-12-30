@@ -1,0 +1,117 @@
+#main-content:has(.tale-cover) { display: grid; align-items: center; }
+.tale-cover {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 24px;
+    background: radial-gradient(ellipse at 50% 30%, #203973, transparent 75%), #0b142d;
+    color: #fff3d8;
+    box-shadow: 0 20px 50px #06132766, inset 0 0 0 1px #e6bf7861;
+    text-align: center;
+}
+.tale-cover::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    pointer-events: none;
+    border: 1px solid #f6cf8666;
+    border-radius: 17px;
+    mask-image: linear-gradient(black, #0003 44%, black);
+}
+.tale-picture {
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(black 68%, transparent);
+}
+.tale-picture .ending-beam { opacity: .73; }
+.tale-picture .ending-answer { opacity: .7; }
+.tale-picture .ending-fire { transform: scale(.8); }
+.tale-cover-copy {
+    position: relative;
+    margin-top: -12%;
+    padding: 0 7% 19px;
+}
+.tale-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #f7ce87;
+    font-size: 15px;
+    letter-spacing: 3px;
+}
+.tale-ornament::before, .tale-ornament::after {
+    content: "";
+    width: 17%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #ddae6b);
+}
+.tale-ornament::after { transform: rotate(180deg); }
+.tale-cover h2 {
+    margin: 8px auto 12px;
+    font: 400 clamp(27px, 7.8vw, 36px)/1.08 Georgia, serif;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+    text-shadow: 0 2px 12px #080f24;
+}
+.tale-cover p {
+    margin: 0 auto 22px;
+    color: #c6d6ef;
+    text-wrap: balance;
+    font: italic clamp(16px, 4.3vw, 18px)/1.38 Georgia, serif;
+}
+.tale-cover button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px;
+    border-radius: 26px;
+    font-weight: 600;
+    transition: filter .2s, background-color .2s;
+}
+.tale-cover button:focus-visible { outline-color: #fff; }
+.tale-watch {
+    background: linear-gradient(115deg, #ffe3a7, #efb877);
+    color: #342236;
+    box-shadow: inset 0 1px #fff3ce, 0 6px 26px #ffbf551c;
+}
+.tale-watch:hover { filter: brightness(1.09); }
+.tale-read { margin-top: 5px; font-size: 14px; color: #ffda9d; }
+.tale-read:hover { background-color: #f4c27c14; }
+@media (max-width: 355px) {
+    .tale-read { font-size: 13px; }
+    .tale-cover button { gap: 6px; }
+}
+@media (max-height: 775px) {
+    .tale-cover h2 { font-size: clamp(24px, 7vw, 30px); }
+    .tale-cover p { margin-bottom: 12px; }
+    .tale-picture { max-height: 31vh; min-height: 178px; }
+    .tale-cover-copy { margin-top: -7%; padding-bottom: 13px; }
+}
+@media (max-height: 630px) {
+    #main-content:has(.tale-cover) { padding-top: calc(64px + env(safe-area-inset-top)); padding-bottom: calc(89px + env(safe-area-inset-bottom)); }
+    .tale-picture { min-height: 0; height: 28vh; }
+    .tale-cover-copy { margin-top: -6%; padding: 0 6% 12px; }
+    .tale-cover h2 { font-size: 23px; margin: 3px 0 7px; }
+    .tale-cover p { font-size: 15px; line-height: 1.25; }
+    .tale-cover button { min-height: 40px; }
+    .tale-read { margin-top: 2px; }
+}
+@media (orientation: landscape) and (max-height: 490px) {
+    .tale-cover { display: grid; grid-template-columns: 37% 63%; }
+    .tale-picture {
+        height: 100%;
+        max-height: none;
+        mask-image: linear-gradient(90deg, black 60%, transparent);
+    }
+    .tale-cover-copy { margin: 0; padding: 14px 16px 13px 0; }
+    .tale-cover h2 { font-size: 20px; }
+    .tale-cover p, .tale-ornament { display: none; }
+    .tale-cover button { font-size: 13px; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tale-cover * { animation: none !important; transition: none !important; }
+}

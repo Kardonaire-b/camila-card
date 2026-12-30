@@ -35,8 +35,8 @@ export default function DaysCounter({ t }: DaysCounterProps) {
             </p>
 
             <div className="flex justify-center gap-4">
-                <AnimatedNumber value={time.days} label={t.daysLabel} />
-                <AnimatedNumber value={time.hours} label={t.hoursLabel} />
+                <AnimatedNumber value={time.days} label={time.days === 1 ? t.dayLabel : t.daysLabel} />
+                <AnimatedNumber value={time.hours} label={time.hours === 1 ? t.hourLabel : t.hoursLabel} />
                 <AnimatedNumber value={time.minutes} label={t.minutesLabel} />
                 <AnimatedNumber value={time.seconds} label={t.secondsLabel} />
             </div>

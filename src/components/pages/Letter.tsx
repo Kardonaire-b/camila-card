@@ -4,6 +4,8 @@
  */
 
 import { useState, useEffect, useMemo, useRef, forwardRef } from 'react';
+import { MoonStar, ArrowRight } from 'lucide-react';
+import { enterForestFullscreen } from '../../storybook/fullscreen';
 import { motion } from 'framer-motion';
 import type { Translations } from '../../translations/translations';
 import '../../styles/letter.css';
@@ -147,6 +149,17 @@ export default function Letter({ t }: LetterProps) {
 
     return (
         <div className="space-y-4">
+            <button
+                className="ice-selected flex w-full items-center gap-3 rounded-2xl px-5 py-4 text-left font-semibold"
+                onClick={() => {
+                    void enterForestFullscreen();
+                    window.location.replace('#forest');
+                }}
+            >
+                <MoonStar size={22} aria-hidden="true" />
+                {t.forestDemo}
+                <ArrowRight className="ml-auto" size={18} aria-hidden="true" />
+            </button>
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Marck+Script&display=swap" />
             {/* One-shot birthday confetti burst when the tab opens */}
             <Confetti />

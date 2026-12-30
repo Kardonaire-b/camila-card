@@ -107,7 +107,7 @@ export default function History({ t, lang }: HistoryProps) {
                                 className={`story-chapter ${chapter.author === 'ilya' ? 'story-ilya' : 'story-camila'}`}
                             >
                                 <div className="story-author-label">
-                                    {chapter.author === 'ilya' ? '✒️ Илья' : '❄️ Камила'}
+                                    {chapter.author === 'ilya' ? t.historyIlya : t.historyCamila}
                                 </div>
                                 <div className="story-text whitespace-pre-line">
                                     {chapter.text[lang]}

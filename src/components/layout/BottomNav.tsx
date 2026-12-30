@@ -4,7 +4,7 @@
  */
 
 import { memo, useMemo, useCallback } from 'react';
-import { Home as HomeIcon, Mail, BookOpen, Calendar } from 'lucide-react';
+import { Home as HomeIcon, Feather, BookOpen, Calendar } from 'lucide-react';
 import type { Translations } from '../../translations/translations';
 import type { Page } from '../../App';
 
@@ -32,8 +32,8 @@ const NavIcons = {
             <path d="M5 21h14M7 21l2-11h6l2 11M7 10h10M9 10V6h6v4M8 6l4-4 4 4M6 6L2 4m4 4-4 1m16-3 4-2m-4 4 4 1M12 14v1m0 4v2" />
         </svg>
     ),
-    letter: <Mail className="h-5 w-5" strokeWidth={1.5} />,
-    history: <BookOpen className="h-5 w-5" strokeWidth={1.5} />,
+    tale: <BookOpen className="h-5 w-5" strokeWidth={1.5} />,
+    history: <Feather className="h-5 w-5" strokeWidth={1.5} />,
     schedule: <Calendar className="h-5 w-5" strokeWidth={1.5} />,
 } as const;
 
@@ -70,10 +70,10 @@ export default function BottomNav({ t, page, onNavigate }: BottomNavProps) {
     const items: NavItem[] = useMemo(() => [
         { key: "home", label: t.navHome, icon: NavIcons.home },
         { key: "lighthouse", label: t.navLighthouse, icon: NavIcons.lighthouse },
-        { key: "letter", label: t.navLetter, icon: NavIcons.letter },
+        { key: "tale", label: t.navTale, icon: NavIcons.tale },
         { key: "history", label: t.navHistory, icon: NavIcons.history },
         { key: "schedule", label: t.navSchedule, icon: NavIcons.schedule },
-    ], [t.navHome, t.navLighthouse, t.navLetter, t.navHistory, t.navSchedule]);
+    ], [t.navHome, t.navLighthouse, t.navTale, t.navHistory, t.navSchedule]);
 
     return (
         <nav className="fixed bottom-0 left-0 right-0 z-10">

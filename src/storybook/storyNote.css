@@ -1,0 +1,67 @@
+.story-note {
+    position: absolute;
+    pointer-events: auto;
+    display: grid;
+    place-items: center;
+    width: min(91vw, 93vh, 870px);
+    aspect-ratio: 1.94;
+    left: 50%;
+    top: 40%;
+    color: #5c301e;
+    transform: translate(-50%, -50%) rotate(-3deg);
+    animation: note-unfold 1s cubic-bezier(.18, .84, .26, 1) both;
+}
+.story-sheet {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    transform-style: preserve-3d;
+    transition: transform 1.05s cubic-bezier(.42, 0, .17, 1);
+}
+.story-note[data-turned] .story-sheet { transform: perspective(1100px) rotateY(180deg); }
+.forest button.story-note svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 16px 20px #080b21a1);
+}
+.story-sheet > span {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    position: relative;
+    width: 82%;
+    text-wrap: balance;
+    font: italic min(4.45vw, 4.48vh, 42px)/1.48 'Segoe Print', 'Bradley Hand', Georgia, serif;
+}
+#note-answer {
+    color: #253e57;
+    transform: rotateY(180deg) skewX(5deg);
+    font-style: normal;
+    letter-spacing: .014em;
+    font-size: min(3.82vw, 3.85vh, 35.8px);
+    line-height: 1.38;
+}
+.story-note[data-turned] #note-answer { animation: note-ink 2s .6s ease-out both; }
+@keyframes note-ink {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+}
+.story-note:disabled { pointer-events: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+    .story-note { width: min(91vw, 108vh); aspect-ratio: 2.17; }
+    #note-answer { font-size: 4.17vh; line-height: 1.29; }
+}
+@media (orientation: portrait) {
+    .story-note { aspect-ratio: 1.44; }
+    .story-sheet > span { font-size: 5vw; }
+    #note-answer { font-size: 4.44vw; }
+}
+@keyframes note-unfold {
+    from { transform: translate(-58%, 17%) rotate(-12deg) scale(.22, .08); opacity: 0; }
+    40% { opacity: 1; }
+    to { transform: translate(-50%, -50%) rotate(-3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .story-note[data-turned] #note-answer { animation: none; }
+}

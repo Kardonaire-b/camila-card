@@ -26,35 +26,73 @@ import TopBar from './components/layout/TopBar';
 import BottomNav from './components/layout/BottomNav';
 import PageWrap from './components/layout/PageWrap';
 
+import { firstPage } from './storybook/chapters';
+import { leaveForestFullscreen } from './storybook/fullscreen';
 import Home from './components/pages/Home';
 
 // Pages (lazy loaded for better performance)
+const Forest = lazy(() => import('./storybook/Forest'));
 const Lighthouse = lazy(() => import('./components/pages/Lighthouse'));
-const Letter = lazy(() => import('./components/pages/Letter'));
+const Tale = lazy(() => import('./components/pages/Tale'));
+const TaleReader = lazy(() => import('./storybook/TaleReader'));
 const History = lazy(() => import('./components/pages/History'));
 const Schedule = lazy(() => import('./components/pages/Schedule'));
 
-export const PAGES = ["home", "lighthouse", "letter", "history", "schedule"] as const;
+export const PAGES = ["home", "lighthouse", "tale", "history", "schedule"] as const;
 export type Page = typeof PAGES[number];
 
-export default function CamilaPostcardV5() {
-  // Visitor analytics - runs once per session
-  useVisitorTracking();
+function isStoryOpen() {
+  return firstPage(window.location.hash) >= 0;
+}
 
-  const [lang, setLang] = useState<Lang>((localStorage.getItem('lang') as Lang) ?? 'ru');
+function isTaleCard() {
+  return location.hash === '#tale' || location.hash === '#letter';
+}
+
+function exitForest() {
+  window.location.replace('#tale');
+}
+
+export default function App() {
+  const [forest, setForest] = useState(isStoryOpen);
+  useVisitorTracking(!forest && location.protocol !== 'file:');
+  const [reading, setReading] = useState(false);
   const [horizon, setHorizon] = useState<Horizon>("night");
-  const [page, setPage] = useState<Page>("home");
   const directionRef = useRef(1);
+  const [page, setPage] = useState<Page>(() => isTaleCard() || forest ? 'tale' : 'home');
+  const [lang, setLang] = useState<Lang>(() => localStorage.getItem('lang') === 'es' ? 'es' : 'ru');
 
-  const t = useMemo(() => translations[lang], [lang]);
+  useEffect(() => {
+    const sync = () => {
+      if (isTaleCard()) setPage('tale');
+      setReading(false);
+      setForest(isStoryOpen());
+    };
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
 
-  // Sync language to localStorage
+  useEffect(() => {
+    if (!forest) leaveForestFullscreen();
+  }, [forest]);
+
   useEffect(() => {
     localStorage.setItem('lang', lang);
     document.documentElement.lang = lang;
   }, [lang]);
 
+  const t = useMemo(() => translations[lang], [lang]);
+
+  useEffect(() => {
+    document.title = forest || page === 'tale' ? t.taleTitle : t.topbarTitle;
+  }, [forest, page, t]);
+
   const navigateTo = (newPage: Page) => {
+    if (newPage === 'tale') {
+      history.replaceState(history.state, '', '#tale');
+    } else if (isTaleCard()) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
     const currentIdx = PAGES.indexOf(page);
     const newIdx = PAGES.indexOf(newPage);
     directionRef.current = newIdx > currentIdx ? 1 : -1;
@@ -69,6 +107,17 @@ export default function CamilaPostcardV5() {
       navigateTo(PAGES[currentIdx - 1]);
     }
   };
+
+  const toggleLang = () => setLang(l => l === 'es' ? 'ru' : 'es');
+  const openReader = () => {
+    leaveForestFullscreen();
+    setReading(true);
+  };
+  const reader = reading && (
+    <Suspense fallback={null}>
+      <TaleReader fromEnding={forest} lang={lang} onToggleLang={toggleLang} onClose={() => setReading(false)} />
+    </Suspense>
+  );
 
   const renderPage = () => {
     const props = { direction: directionRef.current, onSwipe: handleSwipe };
@@ -86,10 +135,10 @@ export default function CamilaPostcardV5() {
             <Lighthouse t={t} horizon={horizon} setHorizon={setHorizon} />
           </PageWrap>
         );
-      case "letter":
+      case "tale":
         return (
-          <PageWrap key="letter" {...props}>
-            <Letter t={t} />
+          <PageWrap key="tale" {...props}>
+            <Tale t={t} onRead={openReader} />
           </PageWrap>
         );
       case "history":
@@ -107,22 +156,31 @@ export default function CamilaPostcardV5() {
     }
   };
 
+  if (forest) {
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-slate-950" />}>
+        <Forest lang={lang} onExit={exitForest} onRead={openReader} />
+        {reader}
+      </Suspense>
+    );
+  }
+
   return (
     <div className="winter" data-horizon={horizon}>
       <TopBar
         title={t.topbarTitle}
         lang={lang}
-        onToggleLang={() => setLang((l) => (l === "es" ? "ru" : "es"))}
+        onToggleLang={toggleLang}
         ariaLabel={lang === "es" ? t.a11y.switchToRU : t.a11y.switchToES}
       />
 
       <div className="min-h-dvh w-full flex flex-col items-center relative overflow-x-hidden">
-        {/* Skip to content link for keyboard navigation */}
+        {/* Skip link for keyboard navigation */}
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded-lg focus:shadow-lg"
         >
-          Skip to content
+          {t.a11y.skip}
         </a>
 
         <div className="winter-sky" aria-hidden="true" />
@@ -142,7 +200,7 @@ export default function CamilaPostcardV5() {
       </div>
 
       <BottomNav t={t} page={page} onNavigate={navigateTo} />
+      {reader}
     </div>
   );
 }
-
