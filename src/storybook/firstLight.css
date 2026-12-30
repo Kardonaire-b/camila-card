@@ -1,0 +1,101 @@
+.first-light { background: #0a1126; --beam-low: 23deg; }
+.first-light > svg { width: 100%; height: 100%; }
+.first-light .study-target { min-width: 44px; }
+.beam-room { transform: var(--beam-room); }
+.beam-inside, .beam-outside { transition: visibility 1.4s, opacity 1.4s ease; }
+.beam-outside, .first-light:is([data-page="2"], [data-page="3"]) .beam-inside { visibility: hidden; opacity: 0; }
+.first-light:is([data-page="2"], [data-page="3"]) .beam-outside { visibility: visible; opacity: 1; }
+.beam-lit { opacity: 0; transition: opacity .7s; }
+.first-light:not([data-page="0"]) .beam-lit { opacity: 1; }
+.first-light[data-page="1"] .beam-lit { animation: lens-kindling 2.25s ease-in-out both; }
+.first-light[data-page="1"] .beam-cog { animation: lens-turn 2.25s ease-out both; }
+.first-light[data-page="1"] .beam-cog-small { animation: lens-reverse 2.25s ease-out both; }
+.beam-dawn { opacity: .06; transition: opacity 3s ease; }
+.first-light[data-page="1"] .beam-dawn { opacity: .28; }
+.first-light[data-page="2"] .beam-dawn { opacity: .58; }
+.first-light[data-page="3"] .beam-dawn { opacity: .87; }
+.beam-anchor, .beam-zoom { transition: transform 2.45s cubic-bezier(.4, .06, .12, 1); }
+.beam-anchor { transform: var(--beam-anchor); }
+.beam-zoom { transform: var(--beam-zoom); }
+.beam-ray { transform: rotate(var(--beam-direction)); }
+.beam-spark { transition: transform 2.45s ease; }
+.first-light[data-page="3"] .beam-spark { transform: scale(.49); }
+.first-light[data-page="2"] .beam-ray { animation: beam-rise 4.3s ease-in-out both; }
+.first-light[data-page="3"] .beam-ray { animation: beam-sweep 6.1s ease-in-out both; }
+.beam-reflection, .beam-sunwater, .beam-soot { opacity: 0; }
+.beam-handlamp { transition: filter 1.6s; }
+.first-light[data-page="1"] .beam-handlamp { filter: brightness(.65) saturate(.76); }
+.first-light[data-page="0"] .beam-soot { animation: lens-clear 3.6s both; }
+.first-light[data-page="0"] .beam-wipe { stroke-dasharray: 1; animation: polish 2.22s .65s both ease-in-out; }
+.first-light[data-page="0"] .beam-repair { animation: refit 1.42s 2.45s both ease-in-out; }
+.first-light[data-page="1"] .beam-core { animation: flare 2.25s both; }
+.first-light[data-page="2"] .beam-sunwater { animation: catch-light 1.65s 2.6s both; }
+.first-light[data-page="3"] .beam-sunwater { opacity: .8; }
+.first-light[data-page="2"] .beam-reflection { animation: beam-glint 1.85s 2.96s both; }
+.first-light[data-page="2"] .beam-reflection:nth-child(2) { animation-delay: 3.54s; }
+.first-light[data-page="2"] .beam-reflection:nth-child(3) { animation-delay: 4.05s; }
+@keyframes lens-clear { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+@keyframes polish { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes refit {
+    from { transform: translate(-297px, 265px) scale(.61, .32); }
+    63% { transform: translate(-122px, 241px) rotate(44deg) scale(.66); }
+    to { transform: translate(-83px, 213px) rotate(72deg) scale(.66); }
+}
+@keyframes flare {
+    0%, 35% { transform: scale(2); }
+    76% { transform: scale(12, 10); }
+    to { transform: scale(8, 7); }
+}
+@keyframes catch-light { from { opacity: 0; } to { opacity: .8; } }
+.first-light[data-page="3"] .beam-reflection { animation: beam-glint 4.2s ease both; }
+.first-light[data-page="3"] .beam-reflection:nth-child(2) { animation-delay: .44s; }
+.first-light[data-page="3"] .beam-reflection:nth-child(3) { animation-delay: .81s; }
+.beam-birds { opacity: 0; }
+.first-light[data-page="3"] .beam-birds { animation: beam-flight 12s 1.8s linear both; }
+.first-light[data-page="3"] .beam-birds use { animation: beam-wings .54s alternate ease-in-out infinite; }
+.first-light[data-page="3"] .beam-birds g:nth-child(2) use { animation-delay: -.29s; }
+
+@keyframes lens-turn { to { transform: rotate(108deg); } }
+@keyframes lens-reverse { to { transform: rotate(-144deg); } }
+@keyframes lens-kindling {
+    0% { opacity: 0; }
+    23% { opacity: .53; }
+    36% { opacity: .29; }
+    76%, 100% { opacity: 1; }
+}
+@keyframes beam-rise {
+    from { transform: rotate(-14deg) scaleX(.08); opacity: .24; }
+    36% { opacity: 1; }
+    to { transform: rotate(var(--beam-direction)); }
+}
+@keyframes beam-sweep {
+    from { transform: rotate(10deg); }
+    38% { transform: rotate(var(--beam-low)); }
+    73% { transform: rotate(2deg); }
+    to { transform: rotate(var(--beam-direction)); }
+}
+@keyframes beam-flight {
+    from { opacity: 0; transform: translate(-142px, 32px); }
+    13%, 80% { opacity: .92; }
+    to { opacity: 0; transform: translate(365px, -76px); }
+}
+@keyframes beam-wings { to { scale: 1 -.7; } }
+@keyframes beam-glint {
+    from { opacity: .16; }
+    49% { opacity: .97; }
+    to { opacity: .43; }
+}
+@media (orientation: portrait) {
+    .first-light { --beam-low: 34deg; }
+}
+@media (orientation: portrait) and (max-height: 780px) {
+    .forest:has(.first-light) .forest-story p { min-height: 0; font-size: clamp(16px, 3.4vh, 21px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .first-light, .first-light * { animation: none !important; transition: none !important; }
+    .first-light[data-page="3"] .beam-birds { opacity: 1; }
+    .first-light[data-page="2"] .beam-sunwater { opacity: .8; }
+    .first-light[data-page="3"] .beam-reflection { opacity: .43; }
+    .first-light[data-page="3"][data-alternate] .beam-ray { transform: rotate(var(--beam-low)); }
+    .first-light[data-page="3"][data-alternate] .beam-reflection { opacity: .95; }
+}

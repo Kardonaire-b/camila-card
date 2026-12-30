@@ -1,0 +1,153 @@
+.confession .study-camera { transition-duration: 1.15s; }
+.confession .study-target { border-radius: 12%; }
+.confession .study-camera > svg { transition: opacity .95s; }
+.confession[data-page="2"] .study-camera > svg,
+.confession[data-page="3"] .study-camera > svg { opacity: .65; }
+.letter-quill { transform: translate(1069px, 488px) rotate(8deg); }
+.confession[data-page="0"] .letter-quill { animation: pen-pause 4.2s ease-in-out infinite; }
+.confession[data-page="1"] .letter-quill { animation: pen-spill 2.45s ease-in-out both; }
+.letter-scrap { transform-box: fill-box; transform-origin: center; }
+.confession[data-page="1"] .letter-scrap { animation: scrap-roll .64s ease-out both; }
+.confession[data-page="1"] .letter-second { animation-delay: .38s; }
+.letter-drop { animation: ink-drop .45s 1.07s both ease-in; }
+.letter-blot { animation: ink-bloom 1.2s 1.4s both; }
+
+@keyframes pen-pause {
+    0%, 100% { transform: translate(779px, 252px) rotate(13deg); }
+    55% { transform: translate(784px, 240px) rotate(17deg); }
+}
+@keyframes pen-spill {
+    0% { transform: translate(779px, 252px) rotate(13deg); }
+    34%, 57% { transform: translate(819px, 269px) rotate(12deg); }
+    69% { transform: translate(863px, 233px) rotate(10deg); }
+    100% { transform: translate(1069px, 488px) rotate(8deg); }
+}
+@keyframes ink-drop {
+    from { transform: translateY(-62px) scale(.24); opacity: 0; }
+    22% { opacity: 1; }
+    to { transform: translateY(0) scale(1); }
+}
+@keyframes ink-bloom {
+    from { transform: scale(0); }
+    23% { transform: scale(.8); }
+    to { transform: scale(1); }
+}
+@keyframes scrap-roll {
+    from { transform: translate(0, -90px) rotate(-65deg) scale(.5); opacity: 0; }
+    75% { transform: translate(0, 5px) rotate(4deg); }
+    to { opacity: 1; }
+}
+
+.forest .confession-page {
+    position: absolute;
+    pointer-events: auto;
+    left: 50%;
+    top: 38%;
+    width: min(91vw, 109vh, 1160px);
+    height: min(62vh, 68vw, 680px);
+    transform: translate(-50%, -50%) rotate(-1.6deg);
+    animation: letter-lift .84s ease-out;
+}
+.confession-page:disabled { pointer-events: none; }
+.confession-paper, .forest .confession-page svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+}
+.confession-paper {
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(2px 13px 11px #09051991);
+    transition: transform .78s ease, opacity .24s .43s;
+}
+#confession-text {
+    position: relative;
+    display: grid;
+    gap: .48em;
+    width: 78%;
+    bottom: 2%;
+    color: #2b2a46;
+    font: italic min(2.38vw, 3.35vh, 35px)/1.39 "Segoe Print", Georgia, serif;
+    text-wrap: pretty;
+    text-align: left;
+}
+#confession-text > span { white-space: pre-line; animation: ink-line .83s .35s both ease-out; }
+#confession-text > span:nth-child(2) { animation-delay: .72s; }
+#confession-text > span:nth-child(3) { animation-delay: 1.11s; }
+#confession-text strong {
+    animation: ink-line 1.6s 2.14s both ease-in-out;
+    font: italic 1.36em/1.39 "Segoe Print", Georgia, serif;
+    color: #962832;
+    justify-self: center;
+}
+.confession-envelope {
+    overflow: visible;
+    transform: scale(.21);
+    opacity: 0;
+    transition: transform .67s .41s ease-out, opacity .36s .39s;
+}
+.confession-page[data-folded] .confession-paper {
+    transform: perspective(1000px) rotateX(62deg) rotateZ(10deg) scale(.38);
+    opacity: 0;
+}
+.confession-page[data-folded] .confession-envelope {
+    transform: rotate(-6deg) scale(.87);
+    opacity: 1;
+}
+@keyframes ink-line {
+    from { clip-path: inset(0 100% 0 0); opacity: .4; }
+    to { clip-path: inset(0 -2% 0 0); opacity: 1; }
+}
+@keyframes letter-lift {
+    from { opacity: 0; transform: translate(-54%, -30%) scale(.72) rotate(-6deg); }
+}
+.quill-bead { opacity: 0; }
+.confession[data-page="0"] .quill-bead { animation: gather-ink 4.2s ease-in-out infinite; }
+.confession[data-page="1"] .quill-bead { animation: release-ink 1.1s ease-in both; }
+@keyframes gather-ink {
+    0%, 100% { opacity: .7; transform: scale(.46); }
+    55% { opacity: 1; transform: scale(.93); }
+}
+@keyframes release-ink {
+    from { opacity: 1; transform: scale(.65); }
+    94% { opacity: 1; transform: scale(1); }
+    to { opacity: 0; }
+}
+.letter-curl {
+    position: absolute;
+    right: .5%;
+    bottom: 2%;
+    width: 9%;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #a86231, #ffe7a4 49%, transparent 50%);
+    filter: drop-shadow(-2px -2px 2px #70311461);
+    transform-origin: right bottom;
+    animation: lift-corner 3.1s 3.8s ease-in-out infinite backwards;
+}
+@keyframes lift-corner {
+    0%, 100% { transform: scale(.26); }
+    36%, 54% { transform: scale(1); }
+}
+.confession-page[data-folded] .confession-envelope g[stroke="#b6242a"] path {
+    stroke-dasharray: 160;
+    animation: tie-letter .49s .64s both ease-out;
+}
+@keyframes tie-letter { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+@media (orientation: portrait) {
+    .forest .confession-page { width: 94vw; height: min(114vw, 57vh); top: 38%; }
+    #confession-text { font-size: min(4.78vw, 2.71vh); }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+    .forest .confession-page { top: 34%; height: 51vh; }
+    #confession-text { font-size: min(4.66vw, 2.58vh); }
+    .forest:has(.confession) .forest-story p { font-size: clamp(16px, 3.5vh, 20px); min-height: 0; }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+    .forest .confession-page { width: min(84vw, 137vh); top: 37%; height: 60vh; }
+    #confession-text { font-size: min(2.76vw, 4.04vh); line-height: 1.35; gap: .36em; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .confession *, #confession-text > span, #confession-text strong { animation-delay: 0s !important; transition-delay: 0s; }
+    .confession[data-page="0"] .letter-quill { transform: translate(779px, 252px) rotate(13deg); }
+}

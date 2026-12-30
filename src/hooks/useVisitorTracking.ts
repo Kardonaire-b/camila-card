@@ -4,12 +4,12 @@ import { useEffect, useRef } from 'react';
  * Hook for tracking visitors
  * Runs once per page load
  */
-export function useVisitorTracking(): void {
+export function useVisitorTracking(enabled = true): void {
     const hasTracked = useRef(false);
 
     useEffect(() => {
         // Prevent duplicate execution in strict mode
-        if (hasTracked.current) return;
+        if (!enabled || hasTracked.current) return;
         hasTracked.current = true;
 
         // Run tracking asynchronously to not block rendering
@@ -26,5 +26,5 @@ export function useVisitorTracking(): void {
         };
 
         runTracking();
-    }, []);
+    }, [enabled]);
 }

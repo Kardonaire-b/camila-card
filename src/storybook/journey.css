@@ -1,0 +1,143 @@
+.journey {
+    background: #06102a;
+    --travel: 0;
+    --crossing: 2.9s cubic-bezier(.41, .06, .13, 1);
+    --send: 3.5s cubic-bezier(.42, .03, .19, 1);
+}
+.journey[data-page="1"] { --travel: 1; }
+.journey[data-page="2"] { --travel: 2; }
+.journey[data-page="3"] { --travel: 3; }
+
+.journey-camera, .journey-camera > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.journey-camera { transition: transform 1.2s ease-in-out; }
+.journey[data-page="3"] .journey-camera { transition: transform 2.45s 2.64s ease-in-out; }
+.journey-contact { opacity: 0; }
+.journey[data-page="3"] .journey-contact { opacity: .83; transition: opacity .37s 3.13s; }
+.journey-layer {
+    transform: translateX(calc(var(--travel) * var(--distance)));
+    transition: transform var(--crossing);
+}
+.journey-peaks { --distance: -475px; }
+.journey-hills { --distance: -800px; }
+.journey-banks { --distance: -1150px; }
+.journey-front { --distance: -1480px; }
+
+.journey-night, .journey-snow, .journey-dawn, .journey-storm { transition: opacity 1.8s ease-in-out; }
+.journey-snow, .journey-dawn, .journey-storm { opacity: 0; }
+.journey[data-page="1"] .journey-snow,
+.journey[data-page="2"] .journey-storm,
+.journey[data-page="3"] .journey-dawn { opacity: 1; }
+.journey[data-page="2"] .journey-night { opacity: .08; }
+.journey[data-page="3"] .journey-night { opacity: 0; }
+.journey-moon, .journey-sun { transition: transform var(--crossing); }
+.journey-moon { transform: translate(calc(var(--travel) * -433px), calc(var(--travel) * -5px)); }
+.journey-sun { transform: translateY(121px); }
+.journey[data-page="3"] .journey-sun { transform: translateY(0); }
+
+.journey-weather path { opacity: .4; }
+.journey[data-page="1"] .journey-snow path { animation: flight-snow 5s linear infinite; }
+.journey[data-page="2"] .journey-storm path { animation: flight-rain .81s linear infinite; }
+.journey[data-page="2"] .journey-weather .journey-storm g path { animation-delay: -.42s; animation-duration: 1.16s; }
+.journey[data-page="1"] .journey-snow g path { animation-delay: -2s; animation-duration: 7s; }
+@keyframes flight-snow {
+    from { transform: translate(-128px, -175px); opacity: 0; }
+    19%, 81% { opacity: .78; }
+    to { transform: translate(45px, 159px); opacity: 0; }
+}
+@keyframes flight-rain {
+    from { transform: translate(75px, -183px); opacity: 0; }
+    22%, 76% { opacity: .41; }
+    to { transform: translate(-75px, 183px); opacity: 0; }
+}
+
+.journey-flight, .journey-arc { position: absolute; }
+.journey-flight {
+    left: 50%;
+    transform: translate(-.59em, 3.16em);
+    transition: transform var(--send);
+}
+.journey-flight svg {
+    position: absolute;
+    overflow: visible;
+    left: -1.3em;
+    top: -.9em;
+    width: 2.6em;
+    height: 1.8em;
+}
+.journey-flight button {
+    position: absolute;
+    cursor: pointer;
+    pointer-events: auto;
+    font-size: inherit;
+    width: 2em;
+    height: 1.45em;
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 38%;
+    transform: translate(-50%, -50%);
+}
+.journey-flight button:hover { background: radial-gradient(#fff2c629, transparent 68%); }
+.journey[data-page="1"] .journey-flight { transform: translate(.95em, 1.65em); }
+.journey[data-page="2"] .journey-flight { transform: translate(-.47em, 3.14em); }
+.journey[data-page="3"] .journey-flight { transform: translate(2.86em, 5.18em); }
+.journey[data-page="0"] .journey-arc { animation: flight-launch 2.95s ease-in-out; }
+.journey[data-page="1"] .journey-arc { animation: flight-climb 3s ease-in-out; }
+.journey[data-page="2"] .journey-arc { animation: flight-dip 3s ease-in-out; }
+.journey[data-page="3"] .journey-arc { animation: flight-land 3.5s ease-in-out; }
+.journey[data-page="3"] button { width: .45em; height: .31em; min-width: 12px; min-height: 12px; }
+.journey-scale { transform: scale(1.13); transition: transform var(--send); }
+.journey[data-page="0"] .journey-scale { animation: flight-near 2.95s ease-in-out; }
+.journey[data-page="1"] .journey-scale { transform: scale(.87); }
+.journey[data-page="3"] .journey-scale { transform: scale(.41); }
+.journey-letter { animation: flight-sway 5.1s ease-in-out infinite; }
+.journey[data-page="3"] .journey-letter {
+    transform: rotate(-5deg) scale(.36, .16);
+    animation: flight-settle 3.5s ease-in-out both;
+}
+.journey-gust { opacity: 0; }
+.journey[data-page="2"] .journey-gust { opacity: .92; }
+.journey[data-page="2"] .journey-calm { opacity: 0; }
+.journey[data-page="2"] .journey-letter { animation: storm-rock 2.65s infinite ease-in-out; }
+@keyframes storm-rock {
+    0%, 100% { transform: translate(3px, 6px) rotate(-18deg); }
+    40% { transform: translate(17px, -9px) rotate(4deg); }
+    79% { transform: translate(-8px, 11px) rotate(-24deg); }
+}
+.journey[data-page="3"] .journey-letter > ellipse { animation: landing-light 3.4s both; }
+@keyframes landing-light {
+    0%, 64% { opacity: .9; }
+    100% { opacity: 0; }
+}
+.journey-breeze { animation: flight-drift 4.8s ease-in-out alternate infinite; transition: opacity 1s; }
+.journey[data-page="3"] .journey-breeze { opacity: 0; transition-delay: 1.9s; }
+.journey-breeze use[href="#flight-eddy"] { animation: flight-wind 3.2s linear infinite; }
+
+@keyframes flight-launch {
+    from { transform: translate(-3.06em, 1.61em); }
+    58% { transform: translate(-1.18em, -.42em); }
+}
+@keyframes flight-near { from { transform: scale(.29); } }
+@keyframes flight-climb { 48% { transform: translate(1.25em, -.72em); } }
+@keyframes flight-dip { 42% { transform: translate(.84em, .75em); } 77% { transform: translate(-.53em, -.18em); } }
+@keyframes flight-land {
+    37% { transform: translate(-1.04em, -1.87em); }
+    66% { transform: translate(-1.15em, -.55em); }
+}
+@keyframes flight-settle {
+    0%, 63% { transform: rotate(-14deg); }
+    83% { transform: rotate(14deg); }
+    100% { transform: rotate(-5deg) scale(.36, .16); }
+}
+@keyframes flight-sway {
+    0%, 100% { transform: translate(0, 6px) rotate(-13deg); }
+    36% { transform: translate(13px, -9px) rotate(-4deg); }
+    73% { transform: translate(-5px, -4px) rotate(-18deg); }
+}
+@keyframes flight-drift { from { transform: skewY(-4deg); } to { transform: skewY(3deg); } }
+@keyframes flight-wind { to { stroke-dashoffset: 185; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .journey *, .journey .journey-weather path { animation: none !important; transition: none !important; }
+    .journey-letter { transform: rotate(-9deg); }
+    .journey[data-page="3"] .journey-letter > ellipse { opacity: 0; }
+}

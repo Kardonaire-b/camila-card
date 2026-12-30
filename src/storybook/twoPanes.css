@@ -1,0 +1,61 @@
+.two-panes > svg { width: 100%; height: 100%; }
+.pane-camera, .pane-ginger, .pane-grey, .pane-edges, .pane-head, .pane-paw {
+    transition: transform 1.55s cubic-bezier(.36, .04, .12, 1);
+}
+.pane-ginger, .pane-grey, .pane-edges { transform: translateX(-68px); }
+.pane-head { transform-origin: -374px 57px; }
+.pane-paw { transform: translate(-138px, 452px) rotate(18deg); }
+.pane-frames, .pane-distance, .pane-contact { transition: opacity 1.45s; }
+.pane-contact, .pane-smile { opacity: 0; }
+.pane-eye, .pane-smile { transition: transform .42s, opacity .34s; }
+.two-panes[data-page="0"] .pane-grey .pane-head { transform: rotate(11deg) translateY(9px); }
+.pane-cheek, .pane-print { transition: opacity .65s; }
+.pane-print { opacity: 0; }
+.two-panes[data-page="2"] .pane-print { opacity: .8; transition-delay: 1.35s; }
+.two-panes[data-page="2"] .pane-ginger .pane-print { transition-delay: 2.21s; }
+.two-panes[data-page="0"] .pane-cheek { opacity: .28; }
+.pane-pupil { transition: transform .9s ease; }
+.two-panes[data-page="0"] .pane-grey .pane-pupil { transform: translate(-6px, 6px); }
+.two-panes[data-page="1"] .pane-ginger .pane-pupil { animation: pane-glance 2.1s both; }
+@keyframes pane-glance { 32%, 53% { transform: translate(-8px, 5px); } }
+.two-panes[data-page="0"] .pane-ginger .pane-mouth { transform: scale(.93, .54); }
+.two-panes[data-page="1"] .pane-grey :is(.pane-cheek, .pane-mouth, .pane-pupil) { transition-delay: 1.4s; }
+.pane-brow, .pane-mouth { transition: transform 1.3s; }
+.pane-brow { transform-origin: -281px -119px; }
+.pane-mouth { transform-origin: -190px 5px; }
+.two-panes[data-page="0"] .pane-grey .pane-brow { transform: translateY(8px) rotate(-24deg); }
+.two-panes[data-page="0"] .pane-grey .pane-mouth { transform: scale(.87, .38) rotate(-23deg); }
+.two-panes[data-page="1"] .pane-ginger .pane-head { transform: rotate(-4deg); }
+.two-panes:is([data-page="2"], [data-page="3"]) .pane-paw { transform: none; }
+.two-panes[data-page="2"] .pane-ginger .pane-paw { transition-delay: .86s; }
+.two-panes:is([data-page="2"], [data-page="3"]) .pane-eye { transform: scaleY(.06); opacity: 0; }
+.two-panes:is([data-page="2"], [data-page="3"]) .pane-smile { opacity: 1; }
+.two-panes[data-page="2"] :is(.pane-eye, .pane-smile) { transition-delay: 1.24s; }
+.two-panes[data-page="2"] .pane-ginger :is(.pane-eye, .pane-smile) { transition-delay: 1.98s; }
+.two-panes[data-page="3"] :is(.pane-ginger, .pane-grey, .pane-edges) { transform: none; }
+.two-panes[data-page="3"] :is(.pane-frames, .pane-distance) { opacity: 0; }
+.two-panes[data-page="3"] .pane-contact { opacity: 1; transition-delay: .72s; }
+.pane-wish-box {
+    position: absolute;
+    aspect-ratio: 1;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.pane-wish-box .study-target { left: 50%; top: 50%; width: 64%; height: 62%; }
+.pane-wish { --wait: 1.85s; width: 100%; animation: pane-warm 1.2s var(--wait) both; }
+.pane-wish[data-repeat] { --wait: 0s; }
+.pane-wish use[href="#pane-heart"] { stroke-dasharray: 1; animation: pane-draw 1.65s var(--wait) both; }
+.pane-sparks { animation: pane-warm .81s calc(var(--wait) + 1.34s) both; }
+@keyframes pane-warm { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pane-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (orientation: portrait) and (max-height: 780px) {
+    .forest:has(.two-panes) .forest-story p { min-height: 0; font-size: clamp(16px, 3.4vh, 20px); }
+}
+@media (max-width: 400px) {
+    .forest:has(.two-panes) .forest-story h1 { letter-spacing: .12em; }
+    .forest:has(.two-panes) .forest-story h1::before, .forest:has(.two-panes) .forest-story h1::after { width: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .two-panes, .two-panes * { animation: none !important; transition: none !important; }
+}

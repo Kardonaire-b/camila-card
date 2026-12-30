@@ -1,0 +1,70 @@
+.answer { background: #1d1027; }
+.answer .study-camera { transition: transform 1.6s ease, opacity 1.1s ease; }
+.answer:is([data-page="1"], [data-page="2"]) .study-camera { opacity: .45; }
+.answer-sun { opacity: .62; transition: opacity 2s; }
+.answer[data-page="3"] .answer-sun { opacity: .94; }
+.forest:has(.answer[data-page="3"]) .forest-story {
+    background: linear-gradient(transparent, #050e24c2 42%, #030c20eb);
+}
+.answer-mote { animation: study-mote 8s ease-in-out infinite; }
+.answer-unwrapped { transition: opacity .76s .24s; }
+.answer[data-page="0"] .answer-unwrapped { opacity: 0; }
+.forest .answer-letter {
+    position: absolute;
+    pointer-events: auto;
+    width: max(var(--answer-width), min(58vw, 54vh));
+    aspect-ratio: 600 / 460;
+    left: 50%;
+    top: var(--paper-center);
+    transform: translate(-50%, -50%) rotate(-7deg) scaleY(.89);
+    transition: transform 1.15s ease, width 1.15s ease, top 1.15s ease;
+}
+.answer-letter:disabled { pointer-events: none; }
+.forest .answer-letter svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+.answer-envelope { opacity: 0; transform: scale(.4); transition: opacity .42s, transform .88s ease; }
+.answer:not([data-page="0"]) .forest-fire, .answer:not([data-page="3"]) .forest-twinkle { animation: none; }
+.answer[data-page="0"] .answer-envelope { opacity: 1; transform: scale(1); }
+.answer-sheet { transition: opacity .5s .19s, transform 1.05s ease; filter: drop-shadow(4px 12px 10px #260b2299); }
+.answer[data-page="0"] .answer-sheet { opacity: 0; transform: scale(.65,.08); }
+.answer[data-page="1"] .answer-letter, .answer[data-page="2"] .answer-letter {
+    width: min(88vw, calc(var(--paper-width) * 1.04), 1100px);
+    top: var(--paper-center);
+    transform: translate(-50%, -50%) rotate(1.6deg);
+}
+.answer[data-page="2"] .answer-letter { transform: translate(-50%, -50%) rotate(-2deg); }
+.answer-ink { transition: transform 1.45s cubic-bezier(.35, .05, .18, 1); }
+.answer-ink[data-end="true"] { transform: translateY(-266px); }
+.answer[data-page="3"] .answer-letter {
+    width: min(95vw, calc((var(--available) - var(--tool-gap)) * .895));
+    aspect-ratio: 520 / 544;
+    transform: translate(-50%, -50%);
+}
+.answer[data-page="3"] .answer-sheet {
+    opacity: 0;
+    transform: translateY(14%) scale(.44) rotate(-6deg);
+    transition: opacity .42s .31s ease, transform .84s ease;
+}
+.answer-embrace { opacity: 0; transform: scale(1.14); transition: opacity .34s, transform .75s ease; }
+.answer[data-page="3"] .answer-embrace {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity .68s .35s, transform 1.52s .23s ease-out;
+}
+.answer[data-page="3"] .answer-hold { animation: answer-hold 1.55s ease-out both, answer-breathe 3s 1.55s ease-in-out alternate infinite; }
+@keyframes answer-hold { from { transform: translateY(42px); } to { transform: translateY(0); } }
+@keyframes answer-breathe { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+@media (orientation: portrait) and (max-height: 780px) {
+    .forest:has(.answer) .forest-story p { min-height: 0; font-size: clamp(16px, 3.4vh, 20px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .answer *, .answer { animation: none !important; transition: none !important; }
+    .answer-mote { opacity: .59; }
+}

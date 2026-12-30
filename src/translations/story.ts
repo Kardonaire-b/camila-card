@@ -23,9 +23,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
 Он стоял там так долго, что забыл, зачем начал светить. Каждую ночь его луч прорезал туман, но никто не приплывал. Годы шли, и Маяк думал, что его свет — просто привычка, эхо давно забытой цели.
 
 Но однажды...`,
-            es: `Había una vez un Faro en el borde del mundo...
+            es: `Había una vez un Faro al borde del mundo...
 
-Había estado allí tanto tiempo que olvidó por qué empezó a brillar. Cada noche su rayo atravesaba la niebla, pero nadie llegaba. Pasaron los años, y el Faro pensaba que su luz era solo una costumbre, un eco de un propósito olvidado.
+Había estado allí tanto tiempo que había olvidado para qué había empezado a brillar. Cada noche su rayo atravesaba la niebla, pero ningún barco llegaba. Pasaban los años y el Faro pensaba que su luz era solo una costumbre, el eco de un propósito olvidado hacía mucho tiempo.
 
 Pero un día...`
         },
@@ -49,7 +49,7 @@ Pero un día...`
             ru: `Старый механизм скрипнул, и впервые за вечность луч света остановился. Ему больше не нужно было прочёсывать бесконечный горизонт в поисках несуществующих кораблей. Теперь весь его свет был сосредоточен в одной точке: на Ней.
 
 Камень, привыкший лишь к соли и льду, почувствовал, как этот тёплый шёпот проникает сквозь броню, растапливая холод изнутри. Тяжёлая железная дверь, забывшая, что такое принимать гостей, поддалась с глубоким вздохом, приглашая её войти...`,
-            es: `El viejo mecanismo crujió y, por primera vez en la eternidad, el haz de luz se detuvo. Ya no necesitaba barrer el horizonte infinito en busca de barcos inexistentes. Ahora, toda su luz se concentraba en un solo punto: en Ella.
+            es: `El viejo mecanismo crujió y, por primera vez en una eternidad, el haz de luz se detuvo. Ya no necesitaba barrer el horizonte infinito en busca de barcos inexistentes. Ahora, toda su luz se concentraba en un solo punto: en Ella.
 
 La piedra, acostumbrada solo a la sal y al hielo, sintió cómo ese susurro cálido penetraba la coraza, derritiendo el frío desde adentro. La pesada puerta de hierro, que había olvidado lo que era recibir visitas, cedió con un suspiro profundo, invitándola a entrar...`
         }
@@ -67,7 +67,7 @@ La piedra, acostumbrada solo a la sal y al hielo, sintió cómo ese susurro cál
 
 En lugar de forzar su entrada, ella tarareó una melodía que fluía con las olas y una calidez que brotaba entre los azules del frío. Se sentó frente a la esencia del Faro, no como quien está de paso, sino como quien ha encontrado el final de su camino. Allí, donde el aire se volvió un baile de partículas doradas, ella simplemente se detuvo a contemplar la luz tras el cristal.
 
-—Nunca había visto un brillo igual— susurró.`
+—Nunca había visto un brillo igual —susurró.`
         }
     },
     {
@@ -115,7 +115,7 @@ Bajo el influjo de esa piedra, el Faro se estremeció. Sus paredes vibraron, dej
 Маяк, всегда смотревший наружу, на пустой горизонт, впервые заглянул внутрь себя. И увидел, что он больше не пуст.
 
 Старый механизм остановился. Ему больше не нужно было вращаться. Время Поиска закончилось. Теперь начиналось время Творения.`,
-            es: `Ese exhalar se convirtió en una onda expansiva. El vidrio de la linterna tembló, y por un instante, la luz ámbar se apagó, dejando al Faro en la oscuridad total.
+            es: `Aquel suspiro se convirtió en una onda expansiva. El vidrio de la linterna tembló, y por un instante, la luz ámbar se apagó, dejando al Faro en la oscuridad total.
 
 Pero no era una oscuridad fría. Era la oscuridad cálida y aterciopelada de un útero, el silencio antes del primer latido.
 
@@ -143,7 +143,7 @@ Con una extraña certeza, colocó el ópalo en el corazón de la linterna. La pi
 
 El Faro comenzó a hablar a través de esos colores, proyectando sobre las paredes de marfil escenas que se movían y respiraban. Estaba tratando de comunicarse con ella de una forma que las palabras nunca permitieron; las luces danzaban bajo su dirección, dibujando en la piedra un lenguaje nuevo que solo ella podía leer.
 
-En ese momento, sintió que la magia de aquel instante no era un delirio, sino la respuesta definitiva a una búsqueda que la había acompañado toda su vida. Mirando los colores proyectados en su piel, lanzó una pregunta al aire: —¿Tú también sientes... que este es el final de nuestra soledad?—`
+En ese momento, sintió que la magia de aquel instante no era un delirio, sino la respuesta definitiva a una búsqueda que la había acompañado toda su vida. Mirando los colores proyectados en su piel, lanzó una pregunta al aire: —¿Tú también sientes… que este es el final de nuestra soledad?`
         }
     },
     {
@@ -165,7 +165,7 @@ Los colores que se proyectaban en las paredes dejaron de danzar al azar. De pron
 
 Y en ese abrazo luminoso, la respuesta se grabó directamente en su corazón, clara y rotunda, sin dejar espacio a la duda:
 
-"No es solo el final de nuestra soledad. Es el principio de todo".
+«No es solo el final de nuestra soledad. Es el principio de todo».
 
 El viejo mecanismo ya no era un motor de supervivencia. El Faro, que alguna vez fue una fría prisión de piedra al borde del mundo, acababa de convertirse en el lugar más vivo y seguro del universo. Porque por primera vez, la luz no buscaba nada en la niebla. La luz la había encontrado a ella.`
         }

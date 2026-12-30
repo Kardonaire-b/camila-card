@@ -1,0 +1,50 @@
+.atelier-rain { animation: slide-down 10s ease-in infinite; }
+@keyframes slide-down {
+    0%, 100% { opacity: 0; }
+    12%, 72% { opacity: 1; }
+    30% { transform: translate(0, 3px); }
+    38%, 62% { transform: translate(-1px, 17px); }
+    100% { transform: translate(1px, 89px); }
+}
+
+.falling-star, .second-star, .opal-light { opacity: 0; }
+.atelier[data-page="1"] .study-trace { stroke-dashoffset: 0; transition-delay: .55s; }
+.atelier[data-page="1"] .study-star-halo { opacity: 1; }
+.atelier[data-page="1"] .falling-star { animation: star-drop 6s .8s ease-in-out infinite; }
+@keyframes star-drop {
+    0% { opacity: 0; }
+    14%, 30% { opacity: 1; transform: translate(0, 0); }
+    48%, 57% { transform: translate(-4px, 52px); }
+    86% { opacity: 1; transform: translate(1px, 155px); }
+    100% { opacity: 0; transform: translate(1px, 155px); }
+}
+.second-star, .opal-light { transition: opacity .55s; }
+.atelier[data-page="3"] .opal-light {
+    opacity: 1;
+    transition: opacity 1.4s 1s ease-in-out;
+}
+.atelier[data-page="3"] .opal-stars { animation: forest-glimmer 1.7s alternate infinite; }
+
+.atelier .piano-stone { filter: brightness(1.65) drop-shadow(0 -2px 6px #ffdd8a88); }
+.atelier .gem-reflection { opacity: .18; }
+.atelier .pigment { filter: url(#paper-wash); }
+.atelier .watercolour { transition: translate 1.8s ease; }
+.atelier[data-page="3"] .watercolour { translate: var(--paper-shift) 0; }
+.atelier .first-star, .painting-brush { opacity: 0; }
+.atelier[data-page="2"] .first-star { opacity: 1; transition: opacity .48s 1.42s; }
+.atelier[data-page="2"] .second-star { opacity: 1; transition: opacity .48s 2.52s; }
+.atelier[data-page="3"] .first-star, .atelier[data-page="3"] .second-star { opacity: 1; }
+.atelier[data-page="2"] .painting-brush { animation: touch-paper 3.5s ease-in-out both; }
+.atelier[data-page="2"] .resting-brush { opacity: 0; }
+@keyframes touch-paper {
+    0%, 21% { transform: translate(950px, 668px); opacity: 0; }
+    38% { transform: translate(777px, 505px); opacity: 1; }
+    44%, 49% { transform: translate(782px, 526px); opacity: 1; }
+    60% { transform: translate(841px, 491px); opacity: 1; }
+    72%, 77% { transform: translate(873px, 510px); opacity: 1; }
+    100% { transform: translate(1010px, 680px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .atelier[data-page="2"] .first-star, .atelier[data-page="2"] .second-star { opacity: 1; transition: none; }
+    .atelier[data-page="2"] .painting-brush { animation: none; }
+}

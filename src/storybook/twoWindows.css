@@ -1,0 +1,45 @@
+.two-windows { background: #030b20; }
+.two-windows .study-target { min-width: 44px; }
+
+.windows-still { display: none; }
+.windows-ridge, .windows-pines, .windows-woods { transition: fill 1.5s ease; }
+.two-windows[data-page="1"] .windows-ridge { fill: #a55270; }
+.two-windows[data-page="1"] .windows-pines { fill: #5c365e; }
+.two-windows[data-page="1"] .windows-woods { fill: #402a50; }
+.windows-night, .windows-sunset { transition: opacity 1.6s ease-in-out; }
+.windows-sunset, .windows-glint, .windows-pulse, .windows-spark { opacity: 0; }
+.two-windows[data-page="1"] .windows-sunset { opacity: 1; }
+.two-windows[data-page="1"] .windows-night { opacity: .16; }
+.two-windows[data-page="2"] .windows-glint { animation: windows-glint 3.8s 1s ease-in-out infinite; }
+.windows-beacon { opacity: .28; }
+.windows-find { animation: find-stone .9s .76s both ease-out; }
+@keyframes find-stone {
+    from { opacity: 0; transform: translateY(18px) scale(.78); }
+}
+.windows-pulse { animation: windows-pulse 1.65s ease-in-out; }
+.windows-spark { animation: windows-spark .96s ease-out; }
+
+@keyframes windows-glint {
+    0%, 69%, 100% { opacity: .48; }
+    26% { opacity: 1; }
+    46% { opacity: .35; }
+    55% { opacity: .8; }
+}
+@keyframes windows-pulse {
+    0%, 100% { opacity: 0; }
+    22%, 56% { opacity: .88; }
+    39% { opacity: .15; }
+}
+@keyframes windows-spark {
+    0% { opacity: 0; transform: translateY(7px); }
+    23% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .windows-traveller, .windows-spark { display: none; }
+    .windows-still { display: inline; }
+    .windows-find { animation: none; }
+    .two-windows[data-page="2"] .windows-glint { opacity: .85; }
+    .windows-pulse { animation-duration: 1.6s !important; }
+}
